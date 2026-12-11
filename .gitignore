@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+app-icon.png
+# local test drive: keep the folder layout, not the contents
+dev-drive/Apps/*
+dev-drive/Data/*
+!dev-drive/**/.gitkeep
+*.log

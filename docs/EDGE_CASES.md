@@ -1,0 +1,28 @@
+# Edge cases
+
+Status: **handled**, **partial**, **planned**, or **out of scope**. To add one: describe it, add a test or manual check, update this table.
+
+| Area | Case | Status | Notes |
+|---|---|---|---|
+| Startup | Host has no WebView2 | planned | Fixed Version runtime in `Shell/webview2`; the shell already honors it via `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`. Packaging not done. |
+| Startup | SmartScreen warning | planned | Unsigned for now; document the click-through. |
+| Startup | Smart App Control blocks unsigned app | planned | Needs signing (SignPath Foundation application). Do not tell users to disable it. |
+| Startup | Antivirus false positive | planned | Sign, publish checksums, build only in CI. |
+| Startup | Locked-down PC blocks running from USB | partial | Launching an app returns a plain-language message on permission errors. Shell-start failure message not done. |
+| Host traces | WebView2 data written to host AppData | handled (needs verification on clean PC) | Redirected to `Data/.webview2`. |
+| Host traces | Windows recent-files, prefetch, registry | out of scope | Cannot be avoided; documented as limit. |
+| Paths | Drive letter changes | handled | All paths derive from the executable location. |
+| Paths | App manifest escaping the Apps folder (`..`, absolute, symlink) | handled | `DriveLayout::resolve_inside` + unit tests. |
+| Display | Small screens / high-DPI | planned | Manual test needed. |
+| Network | Captive portals, proxies | planned | Browser must use system proxy. |
+| Drive | Surprise removal | planned | Atomic writes, rolling backups, eject button. |
+| Drive | Fake-capacity drives | planned | Optional first-run write/read check. |
+| Drive | Low free space (70% / 90%) | planned | Configurable thresholds. |
+| Drive | exFAT has no journaling | planned | Reason for atomic writes. |
+| Apps | Installer `.exe` downloaded | planned | Notice, not a block. |
+| Apps | Heavy apps (video editors, games) | out of scope | Message shown; revisit with Linux mode. |
+
+## Observed on the dev machine (v0.1 scaffold)
+
+- WebView2 profile landed in `Data/.webview2` on the drive as intended.
+- Tauri still creates an **empty** folder `%LOCALAPPDATA%\io.github.rumaiz-ahmed.pocketop` on the host. No files inside. To investigate whether it can be avoided.

@@ -1,0 +1,23 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+:root { color-scheme: dark; --bg: #14171c; --panel: #1e232b; --accent: #5aa9ff; --text: #e8ecf1; }
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { font-family: system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+#app { display: grid; grid-template-rows: 1fr 48px; }
+.desktop { display: grid; place-items: center; }
+.wordmark { font-weight: 300; letter-spacing: .08em; opacity: .25; font-size: 3rem; }
+.taskbar { display: flex; align-items: center; gap: .5rem; padding: 0 .5rem; background: var(--panel); border-top: 1px solid #2d3440; }
+.taskbar button { font: inherit; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: .4rem .9rem; cursor: pointer; }
+.taskbar button:hover, .taskbar button:focus-visible { border-color: var(--accent); outline: none; }
+.start { background: var(--accent) !important; color: #06101c !important; font-weight: 600; }
+.tasks { display: flex; gap: .25rem; flex: 1; }
+.task { background: #2a313c !important; }
+.clock { padding: 0 .75rem; font-variant-numeric: tabular-nums; }
+.start-menu { position: fixed; left: .5rem; bottom: 56px; min-width: 240px; padding: .5rem; background: var(--panel); border: 1px solid #2d3440; border-radius: 10px; display: flex; flex-direction: column; gap: .25rem; }
+.start-menu[hidden], .toast[hidden] { display: none; }
+.start-menu button { text-align: left; font: inherit; color: inherit; background: transparent; border: 0; padding: .6rem .8rem; border-radius: 6px; cursor: pointer; }
+.start-menu button:hover, .start-menu button:focus-visible { background: #2a313c; outline: none; }
+.toast { position: fixed; right: 1rem; bottom: 64px; max-width: 28rem; padding: .8rem 1rem; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; }

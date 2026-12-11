@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Minimum permissions for the shell window: custom commands plus events.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}

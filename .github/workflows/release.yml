@@ -1,0 +1,35 @@
+# Triggered by a version tag like v0.1.0. Skeleton: builds the portable exe and attaches checksums.
+# TODO: assemble the drive layout, fetch pinned third-party apps by hash, add notices file.
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+      - run: npx tauri build --no-bundle
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist-drive/Shell, dist-drive/Apps, dist-drive/Data, dist-drive/Licenses | Out-Null
+          Copy-Item src-tauri/target/release/pocketop.exe dist-drive/Shell/Pocketop.exe
+          Copy-Item LICENSE dist-drive/Licenses/Pocketop-MPL-2.0.txt
+          Set-Content dist-drive/Start-Pocketop.bat '@echo off','start "" "%~dp0Shell\Pocketop.exe"'
+          Compress-Archive -Path dist-drive/* -DestinationPath "Pocketop-${{ github.ref_name }}-windows.zip"
+          (Get-FileHash "Pocketop-${{ github.ref_name }}-windows.zip" -Algorithm SHA256).Hash.ToLower() + "  Pocketop-${{ github.ref_name }}-windows.zip" | Set-Content SHA256SUMS.txt
+      # PLACEHOLDER: code signing (SignPath Foundation) goes here once approved. Unsigned builds trigger SmartScreen.
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Pocketop-*-windows.zip
+            SHA256SUMS.txt
