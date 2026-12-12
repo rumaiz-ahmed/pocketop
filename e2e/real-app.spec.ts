@@ -58,7 +58,9 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
       console.log(execSync('tasklist /FI "SESSIONNAME ne Services" /FO CSV /NH', { encoding: "utf8" }).split("\n").filter((l) => /pocketop|webview|msedge/i.test(l)).join("\n"));
     }
     expect(browser, `could not attach to the app's WebView2 (exit=${child.exitCode}, stderr=${stderr.slice(0, 2000)})`).toBeTruthy();
-    const page: Page = browser!.contexts()[0].pages()[0];
+    const context = browser!.contexts()[0];
+    const page: Page = context.pages()[0] ?? (await context.waitForEvent("page", { timeout: 60_000 }));
+    await page.waitForLoadState("domcontentloaded");
 
     // First run: terms, then mandatory encryption setup.
     await page.getByTestId("accept-terms").click();
