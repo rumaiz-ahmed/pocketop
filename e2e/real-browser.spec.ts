@@ -78,6 +78,10 @@ test("real app: the Pocketop browser opens a tab and loads a page", async () => 
     child?.kill();
     web.close();
     await new Promise((r) => setTimeout(r, 800));
-    rmSync(drive, { recursive: true, force: true });
+    try {
+      rmSync(drive, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+    } catch {
+      // WebView2 helper processes can outlive the app for a moment; a leftover temp folder is not a failure.
+    }
   }
 });
