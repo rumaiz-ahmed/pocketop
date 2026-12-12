@@ -62,6 +62,22 @@ pub fn run() {
             launcher::list_apps,
             launcher::launch_app
         ])
+        .setup(|app| {
+            // The window is created here (config has `create: false`) so the end-to-end
+            // build can pass the WebView2 debug-port argument explicitly. The environment
+            // variable route is ignored by some WebView2 runtimes.
+            let cfg = app.config().app.windows[0].clone();
+            #[allow(unused_mut)]
+            let mut builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
+            #[cfg(feature = "e2e-debug")]
+            if let Ok(port) = std::env::var("POCKETOP_DEBUG_PORT") {
+                builder = builder.additional_browser_args(&format!(
+                    "--remote-debugging-port={port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"
+                ));
+            }
+            builder.build()?;
+            Ok(())
+        })
         .build(tauri::generate_context!())
         .unwrap_or_else(|e| panic!("error while building {}: {e}", config::PRODUCT_NAME))
         .run(|app, event| {
