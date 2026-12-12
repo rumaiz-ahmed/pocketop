@@ -137,7 +137,7 @@ test.describe("desktop", () => {
 
     await page.getByRole("button", { name: "Minimize Settings" }).click();
     await expect(page.locator("[data-win=settings]")).toBeHidden();
-    await page.getByTestId("task").filter({ hasText: "Settings" }).click();
+    await page.getByTestId("task").and(page.getByLabel("Settings")).click();
     await expect(page.locator("[data-win=settings]")).toBeVisible();
     await page.getByRole("button", { name: "Close Files" }).click();
     await expect(page.getByTestId("task")).toHaveCount(1);
@@ -151,9 +151,9 @@ test.describe("desktop", () => {
     const before = await win.boundingBox();
     const bar = win.locator(".win-bar");
     const b = (await bar.boundingBox())!;
-    await page.mouse.move(b.x + 40, b.y + 10);
+    await page.mouse.move(b.x + b.width / 2, b.y + 10);
     await page.mouse.down();
-    await page.mouse.move(b.x + 200, b.y + 120, { steps: 5 });
+    await page.mouse.move(b.x + b.width / 2 + 160, b.y + 120, { steps: 5 });
     await page.mouse.up();
     const after = await win.boundingBox();
     expect(after!.x).toBeGreaterThan(before!.x + 100);
@@ -161,10 +161,10 @@ test.describe("desktop", () => {
   });
 
   test("external apps launch and disappear from the taskbar when they exit", async ({ page }) => {
-    await open(page, { ...unlocked, apps: [{ id: "browser", name: "Browser", exe: "b.exe", args: [] }] });
+    await open(page, { ...unlocked, apps: [{ id: "notes", name: "Notes", exe: "n.exe", args: [] }] });
     await start(page).click();
-    await menuItem(page, "Browser").click();
-    await expect(page.locator(".task.external")).toHaveText("Browser");
+    await menuItem(page, "Notes").click();
+    await expect(page.locator(".task.external")).toHaveAttribute("aria-label", "Notes");
     await page.evaluate(() => (window as any).__mockEmit("app-exited", { pid: 4242, code: 0 }));
     await expect(page.locator(".task.external")).toHaveCount(0);
   });
@@ -175,11 +175,13 @@ test.describe("desktop", () => {
     await menuItem(page, "Settings").click();
     await expect(page.getByTestId("space-text")).toContainText("42% used");
     await expect(page.getByTestId("space-usage")).toContainText("Data");
+    await page.getByRole("tab", { name: "Notices" }).click();
     await page.getByLabel("Warn at % full").fill("60");
     await page.getByLabel(/Check for new versions/).uncheck();
     await page.getByTestId("save-settings").click();
     await expect(page.getByTestId("settings-msg")).toHaveText("Saved.");
     expect(await page.evaluate(() => (window as any).__mock.settings)).toMatchObject({ warnPercent: 60, updateCheck: false });
+    await page.getByRole("tab", { name: "Drive" }).click();
     await page.getByTestId("drive-check").click();
     await expect(page.getByTestId("settings-msg")).toHaveText("Drive check passed.");
   });
@@ -257,5 +259,23 @@ test.describe("accessibility", () => {
     await expect(page.getByTestId("start-menu")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("start-menu")).toBeHidden();
+  });
+
+  test("clicking outside closes the start menu, clicking inside does not", async ({ page }) => {
+    await open(page, { termsAccepted: true, vaultExists: true, unlocked: true });
+    await start(page).click();
+    await page.getByTestId("start-search").click();
+    await expect(page.getByTestId("start-menu")).toBeVisible();
+    await page.mouse.click(600, 150);
+    await expect(page.getByTestId("start-menu")).toBeHidden();
+  });
+
+  test("the start logo is painted while the menu is closed", async ({ page }) => {
+    await open(page, { termsAccepted: true, vaultExists: true, unlocked: true });
+    const fill = await start(page).locator("path").first().evaluate((p) => getComputedStyle(p).fill);
+    expect(fill).toMatch(/^url\(/);
+    const gradId = (fill.match(/#([\w-]+)/) ?? [])[1]!;
+    // The gradient it points to must live inside the visible button, not a hidden menu.
+    expect(await start(page).locator(`#${gradId}`).count()).toBe(1);
   });
 });

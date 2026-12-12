@@ -243,3 +243,58 @@ pub fn open_system_settings(page: String) -> Result<(), String> {
         Err("System settings shortcuts are only available on Windows.".into())
     }
 }
+
+const WALLPAPER_EXTS: [&str; 4] = ["jpg", "jpeg", "png", "webp"];
+const WALLPAPER_MAX_BYTES: u64 = 20 * 1024 * 1024;
+
+fn is_wallpaper(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| WALLPAPER_EXTS.contains(&e.to_ascii_lowercase().as_str()))
+}
+
+/// Picture files in `<drive>/Wallpapers`, sorted by name. Missing folder means none.
+#[tauri::command]
+pub fn list_wallpapers(st: State<'_, AppState>) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(st.layout.root.join("Wallpapers"))
+        .map(|rd| {
+            rd.flatten()
+                .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+                .filter_map(|e| e.file_name().into_string().ok())
+                .filter(|n| is_wallpaper(n))
+                .collect()
+        })
+        .unwrap_or_default();
+    names.sort();
+    names
+}
+
+#[tauri::command]
+pub fn read_wallpaper(
+    st: State<'_, AppState>,
+    name: String,
+) -> Result<tauri::ipc::Response, String> {
+    if !is_wallpaper(&name) {
+        return Err("Not a picture file.".into());
+    }
+    let p = DriveLayout::resolve_inside(&st.layout.root.join("Wallpapers"), &name)?;
+    let meta = std::fs::metadata(&p).map_err(|e| format!("Could not read the wallpaper: {e}"))?;
+    if meta.len() > WALLPAPER_MAX_BYTES {
+        return Err("That picture is too large to use as a wallpaper (20 MB limit).".into());
+    }
+    std::fs::read(p)
+        .map(tauri::ipc::Response::new)
+        .map_err(|e| format!("Could not read the wallpaper: {e}"))
+}
+
+#[cfg(test)]
+mod wallpaper_tests {
+    use super::is_wallpaper;
+
+    #[test]
+    fn only_pictures_count() {
+        assert!(is_wallpaper("a.JPG") && is_wallpaper("b.webp"));
+        assert!(!is_wallpaper("c.exe") && !is_wallpaper("noext"));
+    }
+}

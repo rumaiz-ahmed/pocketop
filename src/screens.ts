@@ -5,13 +5,14 @@
 import { acceptTerms, vaultCreate, vaultUnlock, vaultUnlockRecovery } from "./api";
 import { PRODUCT_NAME } from "./config";
 import { btn, el, errorText, field } from "./dom";
+import { icon } from "./icons";
 import { TERMS } from "./terms";
 
 /** Full-screen "gate" shown before the desktop: terms, encryption setup, unlock. */
 function gate(title: string, children: (Node | string)[]): { root: HTMLElement; error: HTMLElement } {
   const error = el("p", { class: "error", role: "alert", "data-testid": "gate-error" });
   const root = el("div", { class: "gate" }, [
-    el("div", { class: "gate-card" }, [el("h1", {}, [title]), ...children, error]),
+    el("div", { class: "gate-card" }, [el("div", { class: "gate-logo" }, [icon("logo")]), el("h1", {}, [title]), ...children, error]),
   ]);
   return { root, error };
 }

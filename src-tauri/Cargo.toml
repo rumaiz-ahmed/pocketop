@@ -18,7 +18,7 @@ tauri-build = { version = "2", features = [] }
 e2e-debug = []
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["unstable"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 argon2 = "0.6"
@@ -34,3 +34,7 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[target.'cfg(windows)'.dependencies]
+# Same version tauri uses; needed only to name the shared WebView2 environment type.
+webview2-com = "0.39"

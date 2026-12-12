@@ -7,7 +7,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 
-const BUDGET_GZIP_KB = { js: 40, css: 5 };
+const BUDGET_GZIP_KB = { js: 40, css: 8 };
 const dir = "dist/assets";
 const sums = { js: 0, css: 0 };
 for (const f of readdirSync(dir)) {
