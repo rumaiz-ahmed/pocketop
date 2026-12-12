@@ -92,6 +92,13 @@ jobs:
       - run: npx tauri build --no-bundle
       - name: Real-app end-to-end (real vault, real files, via WebView2 debug port)
         run: npm run test:real
+      - name: Diagnostics (WebView2 runtime and processes)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+          Get-Process | Where-Object { $_.Name -match 'pocketop|webview2' } | Select-Object Name, Id
+          try { (Invoke-WebRequest http://127.0.0.1:9333/json/version -UseBasicParsing).Content } catch { "no debug port: $_" }
       - name: Start-up time (generous budget; CI machines are slow)
         shell: pwsh
         run: ./scripts/measure-startup.ps1 -Runs 3 -BudgetMs 6000
