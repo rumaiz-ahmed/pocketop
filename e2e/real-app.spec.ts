@@ -19,7 +19,7 @@ function allFiles(dir: string): string[] {
 }
 
 test.skip(!existsSync(EXE), "build the exe first");
-test.setTimeout(120_000);
+test.setTimeout(240_000);
 
 test("real app: setup, store a file, lock wipes the host copy, unlock restores it", async () => {
   const drive = mkdtempSync(join(tmpdir(), "pocketop-e2e-drive-"));
@@ -29,18 +29,38 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
   let child: ChildProcess | undefined;
   try {
     child = spawn(EXE, [], {
-      env: { ...process.env, POCKETOP_ROOT: drive, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
-      stdio: "ignore",
+      env: { ...process.env, POCKETOP_ROOT: drive, POCKETOP_DEBUG_PORT: String(PORT) },
+      stdio: ["ignore", "ignore", "pipe"],
     });
+    let stderr = "";
+    child.stderr?.on("data", (d) => (stderr += String(d)));
     const wsDir = join(tmpdir(), `pocketop-ws-${child.pid}`);
 
     let browser;
-    for (let i = 0; i < 60 && !browser; i++) {
-      browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
+    for (let i = 0; i < 120 && !browser; i++) {
+      // Prefer the port WebView2 itself reports, if it wrote one.
+      let port = PORT;
+      const wv = join(drive, "Data", ".webview2");
+      if (existsSync(wv)) {
+        const f = allFiles(wv).find((x) => x.endsWith("DevToolsActivePort"));
+        if (f) port = Number(readFileSync(f, "utf8").split(/\r?\n/)[0]) || PORT;
+      }
+      browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined);
       if (!browser) await new Promise((r) => setTimeout(r, 500));
     }
-    expect(browser, "could not attach to the app's WebView2").toBeTruthy();
-    const page: Page = browser!.contexts()[0].pages()[0];
+    if (!browser) {
+      const wv = join(drive, "Data", ".webview2");
+      console.log("webview2 data folder:", existsSync(wv) ? allFiles(wv).filter((x) => /DevTools|Local State|lockfile/.test(x)).join("\n") : "missing");
+      for (const x of existsSync(wv) ? allFiles(wv).filter((y) => y.endsWith("DevToolsActivePort")) : []) console.log(x, readFileSync(x, "utf8"));
+    }
+    if (!browser && process.platform === "win32") {
+      const { execSync } = await import("node:child_process");
+      console.log(execSync('tasklist /FI "SESSIONNAME ne Services" /FO CSV /NH', { encoding: "utf8" }).split("\n").filter((l) => /pocketop|webview|msedge/i.test(l)).join("\n"));
+    }
+    expect(browser, `could not attach to the app's WebView2 (exit=${child.exitCode}, stderr=${stderr.slice(0, 2000)})`).toBeTruthy();
+    const context = browser!.contexts()[0];
+    const page: Page = context.pages()[0] ?? (await context.waitForEvent("page", { timeout: 60_000 }));
+    await page.waitForLoadState("domcontentloaded");
 
     // First run: terms, then mandatory encryption setup.
     await page.getByTestId("accept-terms").click();

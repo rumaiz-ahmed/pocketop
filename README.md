@@ -23,7 +23,7 @@ It is **not** an operating system, not a bootable USB and not a virtual machine.
 - Developer edition (no encryption).
 - Atomic writes, rolling backup of the encrypted data, WebView2 data kept on the drive.
 
-**Not in the repo yet:** the third-party browser, file manager and document viewer binaries (Helium or similar). Each needs a license check and a pinned, hash-verified download first; see [docs/RESEARCH.md](docs/RESEARCH.md) and `scripts/fetch-apps.ps1`. The built-in Files and viewer cover those roles for now. Also not built: app catalog / "Get apps", installer-download notice, website, signing.
+**Third-party apps** (browser, file manager, document viewer) are not stored in this repo. They are pinned and hash-verified in `packaging/apps.lock.json` and fetched by `scripts/fetch-apps.ps1` (or `package-local.ps1 -WithApps`). See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for licenses and what still needs verifying. Not built: app catalog / "Get apps", installer-download notice, website, signing.
 
 ## Try it on a real USB drive
 
