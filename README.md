@@ -10,7 +10,7 @@ It is **not** an operating system, not a bootable USB and not a virtual machine.
 
 ![The Pocketop desktop with the start menu and Settings open](site/screenshot.png)
 
-**Website:** https://rumaiz-ahmed.github.io/pocketop/ · **Downloads:** [Releases](https://github.com/rumaiz-ahmed/pocketop/releases)
+**Website:** https://rumaiz-ahmed.github.io/pocketop/ · **Downloads:** [Releases](https://github.com/rumaiz-ahmed/pocketop/releases) · [Privacy policy](https://rumaiz-ahmed.github.io/pocketop/privacy.html)
 
 ## What works today (v0.1 MVP, Windows)
 

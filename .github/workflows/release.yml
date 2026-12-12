@@ -37,6 +37,7 @@ jobs:
           body: |
             **Early preview.** Unzip onto a USB drive and run `Start-Pocketop.bat`. Needs Windows 10/11 with the WebView2 runtime.
             Not code-signed yet (Windows will warn), and not yet tested on a range of real USB drives and PCs. Keep copies of important files.
+            Privacy policy: https://rumaiz-ahmed.github.io/pocketop/privacy.html
           files: |
             Pocketop-*-windows.zip
             SHA256SUMS.txt
