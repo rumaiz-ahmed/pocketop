@@ -2,19 +2,66 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-// Static, hand-drawn SVG icons. These strings are constants in this file, never user data.
-const stroke = 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+// Icons are Phosphor Icons (MIT, https://phosphoricons.com), regular weight, imported as raw
+// SVG text at build time. They are constants from node_modules, never user data. The Pocketop
+// logo below is our own mark.
+import files_icon from "@phosphor-icons/core/assets/regular/folder-simple.svg?raw";
+import settings_icon from "@phosphor-icons/core/assets/regular/gear-six.svg?raw";
+import app_icon from "@phosphor-icons/core/assets/regular/squares-four.svg?raw";
+import wallpaper_icon from "@phosphor-icons/core/assets/regular/image.svg?raw";
+import lock_icon from "@phosphor-icons/core/assets/regular/lock-simple.svg?raw";
+import eject_icon from "@phosphor-icons/core/assets/regular/eject.svg?raw";
+import search_icon from "@phosphor-icons/core/assets/regular/magnifying-glass.svg?raw";
+import drive_icon from "@phosphor-icons/core/assets/regular/hard-drives.svg?raw";
+import computer_icon from "@phosphor-icons/core/assets/regular/desktop.svg?raw";
+import bell_icon from "@phosphor-icons/core/assets/regular/bell.svg?raw";
+import shield_icon from "@phosphor-icons/core/assets/regular/shield-check.svg?raw";
+import info_icon from "@phosphor-icons/core/assets/regular/info.svg?raw";
+import wifi_icon from "@phosphor-icons/core/assets/regular/wifi-high.svg?raw";
+import sound_icon from "@phosphor-icons/core/assets/regular/speaker-high.svg?raw";
+import display_icon from "@phosphor-icons/core/assets/regular/monitor.svg?raw";
+import minimize_icon from "@phosphor-icons/core/assets/regular/minus.svg?raw";
+import close_icon from "@phosphor-icons/core/assets/regular/x.svg?raw";
+import file_icon from "@phosphor-icons/core/assets/regular/file.svg?raw";
+import newfolder_icon from "@phosphor-icons/core/assets/regular/folder-plus.svg?raw";
+import trash_icon from "@phosphor-icons/core/assets/regular/trash.svg?raw";
+import upload_icon from "@phosphor-icons/core/assets/regular/upload-simple.svg?raw";
+import up_icon from "@phosphor-icons/core/assets/regular/arrow-up.svg?raw";
+import heartbeat_icon from "@phosphor-icons/core/assets/regular/heartbeat.svg?raw";
+import backup_icon from "@phosphor-icons/core/assets/regular/floppy-disk.svg?raw";
+import key_icon from "@phosphor-icons/core/assets/regular/key.svg?raw";
+import folder_icon from "@phosphor-icons/core/assets/regular/folder-simple.svg?raw";
+
+const LOGO = `<svg viewBox="0 0 32 32"><defs><linearGradient id="@ID@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff7ab0"/></linearGradient></defs><path d="M6 5h20a2 2 0 0 1 2 2v9a12 12 0 0 1-12 12A12 12 0 0 1 4 16V7a2 2 0 0 1 2-2z" fill="url(#@ID@)"/><path d="M10 11h12" stroke="#0d1017" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="18.5" r="2.4" fill="#0d1017"/></svg>`;
 
 const ICONS = {
-  files: `<svg viewBox="0 0 24 24" ${stroke}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`,
-  settings: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>`,
-  app: `<svg viewBox="0 0 24 24" ${stroke}><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>`,
-  wallpaper: `<svg viewBox="0 0 24 24" ${stroke}><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>`,
-  lock: `<svg viewBox="0 0 24 24" ${stroke}><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,
-  eject: `<svg viewBox="0 0 24 24" ${stroke}><path d="m12 5 7 9H5z"/><path d="M5 19h14"/></svg>`,
-  search: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>`,
-  // The Pocketop mark: a pocket with a slit and a dot.
-  logo: `<svg viewBox="0 0 32 32"><defs><linearGradient id="@ID@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff7ab0"/></linearGradient></defs><path d="M6 5h20a2 2 0 0 1 2 2v9a12 12 0 0 1-12 12A12 12 0 0 1 4 16V7a2 2 0 0 1 2-2z" fill="url(#@ID@)"/><path d="M10 11h12" stroke="#0d1017" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="18.5" r="2.4" fill="#0d1017"/></svg>`,
+  files: files_icon,
+  settings: settings_icon,
+  app: app_icon,
+  wallpaper: wallpaper_icon,
+  lock: lock_icon,
+  eject: eject_icon,
+  search: search_icon,
+  drive: drive_icon,
+  computer: computer_icon,
+  bell: bell_icon,
+  shield: shield_icon,
+  info: info_icon,
+  wifi: wifi_icon,
+  sound: sound_icon,
+  display: display_icon,
+  minimize: minimize_icon,
+  close: close_icon,
+  file: file_icon,
+  newfolder: newfolder_icon,
+  trash: trash_icon,
+  upload: upload_icon,
+  up: up_icon,
+  heartbeat: heartbeat_icon,
+  backup: backup_icon,
+  key: key_icon,
+  folder: folder_icon,
+  logo: LOGO,
 } as const;
 
 export type IconName = keyof typeof ICONS;

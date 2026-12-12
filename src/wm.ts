@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { btn, el } from "./dom";
+import { el, iconOnly } from "./dom";
 
 /** A very small window manager: draggable, focusable, minimizable windows inside the desktop. */
 export interface WinInfo {
@@ -34,8 +34,8 @@ export class WindowManager {
 
     const bar = el("div", { class: "win-bar" }, [el("span", { class: "win-title" }, [title])]);
     bar.append(
-      btn("–", () => this.minimize(id), { "aria-label": `Minimize ${title}`, class: "win-btn" }),
-      btn("×", () => this.close(id), { "aria-label": `Close ${title}`, class: "win-btn" }),
+      iconOnly(`Minimize ${title}`, "minimize", () => this.minimize(id), { class: "win-btn" }),
+      iconOnly(`Close ${title}`, "close", () => this.close(id), { class: "win-btn close" }),
     );
     const body = el("div", { class: "win-body" }, [content]);
     const offset = (this.wins.size % 6) * 28;

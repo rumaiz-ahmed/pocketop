@@ -3,7 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import { deleteEntry, importFile, listDir, makeDir } from "../api";
-import { btn, el, errorText, field } from "../dom";
+import { el, errorText, field, iconBtn, iconOnly } from "../dom";
+import { icon } from "../icons";
 import { formatBytes, joinPath, parentPath } from "../format";
 import type { WindowManager } from "../wm";
 import { openViewer } from "./viewer";
@@ -25,20 +26,21 @@ export function openFiles(wm: WindowManager): void {
       list.replaceChildren(
         ...(entries.length
           ? entries.map((e) => {
-              const open = btn(`${e.isDir ? "📁" : "📄"} ${e.name}`, () => {
+              const open = el("button", { type: "button", class: "entry", "data-name": e.name }, [icon(e.isDir ? "folder" : "file"), el("span", {}, [e.name])]);
+              open.addEventListener("click", () => {
                 if (e.isDir) {
                   dir = joinPath(dir, e.name);
                   void refresh();
                 } else void openViewer(wm, joinPath(dir, e.name));
-              }, { class: "entry", "data-name": e.name });
-              const del = btn("Delete", async () => {
+              });
+              const del = iconOnly(`Delete ${e.name}`, "trash", async () => {
                 try {
                   await deleteEntry(joinPath(dir, e.name));
                   await refresh();
                 } catch (err) {
                   msg.textContent = errorText(err);
                 }
-              }, { "aria-label": `Delete ${e.name}`, class: "small" });
+              }, { class: "small ghost" });
               return el("li", {}, [open, el("span", { class: "size" }, [e.isDir ? "" : formatBytes(e.size)]), del]);
             })
           : [el("li", { class: "empty" }, ["This folder is empty."])]),
@@ -49,11 +51,11 @@ export function openFiles(wm: WindowManager): void {
   }
 
   const root = el("div", { class: "files-app" }, [
-    el("div", { class: "toolbar" }, [btn("↑ Up", () => ((dir = parentPath(dir)), void refresh()), { "data-testid": "files-up" }), pathLabel]),
+    el("div", { class: "toolbar" }, [iconBtn("Up", "up", () => ((dir = parentPath(dir)), void refresh()), { "data-testid": "files-up" }), pathLabel]),
     list,
     el("div", { class: "toolbar" }, [
       field("New folder", newName),
-      btn("Create", async () => {
+      iconBtn("Create", "newfolder", async () => {
         if (!newName.value.trim()) return;
         try {
           await makeDir(joinPath(dir, newName.value.trim()));
@@ -66,7 +68,7 @@ export function openFiles(wm: WindowManager): void {
     ]),
     el("div", { class: "toolbar" }, [
       field("Add a file from this computer", source),
-      btn("Add", async () => {
+      iconBtn("Add", "upload", async () => {
         try {
           await importFile(source.value.trim(), dir);
           source.value = "";

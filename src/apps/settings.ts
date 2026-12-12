@@ -6,7 +6,8 @@ import {
   backupTo, driveCheck, openSystemSettings, setSettings, spaceUsage, storageInfo, vaultChangePassword,
   type Settings, type Status,
 } from "../api";
-import { btn, el, errorText, field } from "../dom";
+import { btn, el, errorText, field, iconBtn } from "../dom";
+import { icon, type IconName } from "../icons";
 import { formatBytes, percentUsed } from "../format";
 import { TERMS } from "../terms";
 import type { WindowManager } from "../wm";
@@ -53,50 +54,77 @@ export function openSettings(wm: WindowManager, status: Status, onLock: () => vo
   // --- Password
   const newPw = el("input", { type: "password", autocomplete: "off" });
 
-  const root = el("div", { class: "settings" }, [
-    el("h2", {}, ["Drive"]),
-    meter, spaceText, usage,
-    el("div", { class: "toolbar" }, [
-      btn("Check drive health", async () => {
-        say("Checkingâ€¦ this writes and reads back 16 MB.");
-        try {
-          say((await driveCheck()) ? "Drive check passed." : "Warning: data read back did not match. This drive may be faulty or fake.");
-        } catch (e) { fail(e); }
-      }, { "data-testid": "drive-check" }),
+  const card = (id: string, ic: IconName, title: string, blurb: string, children: (Node | string)[]) =>
+    el("section", { class: "card", id: `set-${id}`, "aria-labelledby": `set-${id}-h` }, [
+      el("header", { class: "card-head" }, [
+        icon(ic),
+        el("div", {}, [el("h2", { id: `set-${id}-h` }, [title]), el("p", { class: "muted" }, [blurb])]),
+      ]),
+      ...children,
+    ]);
+
+  const sections = [
+    card("drive", "drive", "Drive", "Space, health and backups for this USB drive.", [
+      meter, spaceText, usage,
+      el("div", { class: "toolbar" }, [
+        iconBtn("Check drive health", "heartbeat", async () => {
+          say("Checking… this writes and reads back 16 MB.");
+          try {
+            say((await driveCheck()) ? "Drive check passed." : "Warning: data read back did not match. This drive may be faulty or fake.");
+          } catch (e) { fail(e); }
+        }, { "data-testid": "drive-check" }),
+      ]),
+      el("div", { class: "toolbar" }, [
+        field("Back up encrypted data to", backupPath),
+        iconBtn("Back up", "backup", async () => {
+          try { await backupTo(backupPath.value.trim()); say("Backup finished."); } catch (e) { fail(e); }
+        }),
+      ]),
     ]),
-    el("div", { class: "toolbar" }, [
-      field("Back up encrypted data to", backupPath),
-      btn("Back up", async () => {
-        try { await backupTo(backupPath.value.trim()); say("Backup finished."); } catch (e) { fail(e); }
-      }),
+    card("computer", "computer", "Computer", "Open the host computer's own settings.", [
+      el("div", { class: "toolbar" }, [
+        iconBtn("Wi-Fi", "wifi", () => void openSystemSettings("wifi").catch(fail)),
+        iconBtn("Volume", "sound", () => void openSystemSettings("sound").catch(fail)),
+        iconBtn("Display", "display", () => void openSystemSettings("display").catch(fail)),
+      ]),
     ]),
-    el("h2", {}, ["Computer"]),
-    el("div", { class: "toolbar" }, [
-      btn("Wi-Fi", () => void openSystemSettings("wifi").catch(fail)),
-      btn("Volume", () => void openSystemSettings("sound").catch(fail)),
-      btn("Display", () => void openSystemSettings("display").catch(fail)),
+    card("notices", "bell", "Notices", "When to warn you about a full drive, and update checks.", [
+      el("div", { class: "toolbar" }, [field("Warn at % full", warn), field("Urgent at % full", urgent)]),
+      el("label", { class: "check switch" }, [upd, el("span", {}, ["Check for new versions at start-up (contacts GitHub once)"])]),
+      btn("Save", () => void saveSettings(), { class: "primary", "data-testid": "save-settings" }),
     ]),
-    el("h2", {}, ["Notices"]),
-    el("div", { class: "toolbar" }, [field("Warn at % full", warn), field("Urgent at % full", urgent)]),
-    el("label", { class: "check" }, [upd, " Check for new versions at start-up (contacts GitHub once)"]),
-    btn("Save", () => void saveSettings(), { "data-testid": "save-settings" }),
     ...(status.edition === "standard"
       ? [
-          el("h2", {}, ["Security"]),
-          el("div", { class: "toolbar" }, [
-            field("New password", newPw),
-            btn("Change password", async () => {
-              try { await vaultChangePassword(newPw.value); newPw.value = ""; say("Password changed."); } catch (e) { fail(e); }
-            }),
+          card("security", "shield", "Security", "Your workspace is encrypted with your password.", [
+            el("div", { class: "toolbar" }, [
+              field("New password", newPw),
+              iconBtn("Change password", "key", async () => {
+                try { await vaultChangePassword(newPw.value); newPw.value = ""; say("Password changed."); } catch (e) { fail(e); }
+              }),
+            ]),
+            iconBtn("Lock workspace", "lock", onLock, { "data-testid": "lock-now" }),
           ]),
-          btn("Lock workspace", onLock, { "data-testid": "lock-now" }),
         ]
-      : [el("p", { class: "note" }, ["Developer edition: your data is not encrypted."])]),
-    el("h2", {}, ["About"]),
-    el("p", {}, [`Pocketop ${status.version} Â· ${status.edition} edition`]),
-    el("details", {}, [el("summary", {}, ["Terms of use"]), ...TERMS.map((t) => el("p", {}, [t]))]),
-    msg,
+      : [card("security", "shield", "Security", "Developer edition", [el("p", { class: "note" }, ["Developer edition: your data is not encrypted."])])]),
+    card("about", "info", "About", `Pocketop ${status.version} · ${status.edition} edition`, [
+      el("details", {}, [el("summary", {}, ["Terms of use"]), ...TERMS.map((t) => el("p", {}, [t]))]),
+    ]),
+  ];
+
+  const scroller = el("div", { class: "settings-scroll" }, [...sections, msg]);
+  const nav = el("nav", { class: "settings-nav", "aria-label": "Settings sections" }, [
+    ...([
+      ["drive", "drive", "Drive"], ["computer", "computer", "Computer"], ["notices", "bell", "Notices"],
+      ["security", "shield", "Security"], ["about", "info", "About"],
+    ] as const).map(([id, ic, label]) =>
+      iconBtn(label, ic, () => {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        scroller.querySelector(`#set-${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        nav.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.textContent === label));
+      }, { class: "nav-item" }),
+    ),
   ]);
-  wm.open("settings", "Settings", root, { w: 560, h: 560 });
+  const root = el("div", { class: "settings-app" }, [nav, scroller]);
+  wm.open("settings", "Settings", root, { w: 720, h: 560 });
   void refreshDrive();
 }

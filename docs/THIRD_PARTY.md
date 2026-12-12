@@ -27,3 +27,9 @@ Tested on 2026-12-11 by launching each once and diffing `%APPDATA%`, `%LOCALAPPD
 5. **Explorer++ is dated** (last release Jan 2024). Consider alternatives if that matters.
 6. **Hashes with no upstream checksum** (Explorer++, SumatraPDF) are trust-on-first-use: we hash what we downloaded over HTTPS. If upstream ever re-uploads a file, CI will fail loudly rather than silently accept it.
 7. **WebView2 Fixed Version runtime** (for hosts without WebView2) is not bundled; Microsoft's redistribution terms must be checked first.
+
+## Design assets used in the Pocketop UI
+
+- **Phosphor Icons** (`@phosphor-icons/core`, MIT, https://phosphoricons.com): the regular-weight icons in the taskbar, start menu, Settings and Files. Inlined into the JavaScript bundle at build time. The Pocketop logo is our own mark, not part of Phosphor.
+- **shadcn/ui design language** (MIT): the colour tokens, radius scale and component patterns are re-implemented in plain CSS. No shadcn code or React is shipped.
+- **Wallpapers** are not shipped in the repository. The app shows any pictures the user places in `<drive>/Wallpapers`. If you add some, check each picture's licence.
