@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-:root { color-scheme: dark; --bg: #14171c; --panel: #1e232b; --accent: #5aa9ff; --text: #e8ecf1; }
+:root { color-scheme: dark; --bg: #0d1017; --panel: #1b212b; --accent: #6cb4ff; --text: #eef2f7; --glass: rgba(22, 27, 36, .72); --edge: rgba(255, 255, 255, .09); --wallpaper: none; }
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body { font-family: system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
@@ -67,3 +67,37 @@ meter { width: 100%; }
 .task.external { padding: .4rem .9rem; opacity: .8; font-style: italic; }
 @media (max-width: 700px) { .win { width: 94vw !important; left: 3vw !important; } }
 .start-menu { z-index: 900; }
+
+/* ---- polish: wallpaper, glass surfaces, softer motion ---- */
+.desktop {
+  background:
+    var(--wallpaper),
+    radial-gradient(1200px 700px at 12% 8%, rgba(88, 120, 255, .35), transparent 60%),
+    radial-gradient(900px 600px at 88% 92%, rgba(255, 110, 160, .22), transparent 60%),
+    linear-gradient(160deg, #0f1420, #141a2b 55%, #1a1630);
+  background-size: cover; background-position: center;
+}
+.wordmark { text-shadow: 0 2px 24px rgba(0, 0, 0, .45); user-select: none; }
+#app { grid-template-rows: 1fr 56px; }
+.taskbar { margin: 0 .6rem .5rem; border: 1px solid var(--edge); border-radius: 14px; background: var(--glass); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.taskbar button { transition: background .15s, border-color .15s; border-radius: 9px; }
+.taskbar button:hover { background: rgba(255, 255, 255, .08); }
+.start { border-radius: 9px !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .15) inset; }
+.task { background: rgba(255, 255, 255, .07) !important; }
+.task.active { border-color: var(--accent); background: rgba(108, 180, 255, .18) !important; }
+.clock { font-weight: 500; }
+.start-menu { left: .9rem; bottom: 70px; border: 1px solid var(--edge); border-radius: 14px; background: var(--glass); backdrop-filter: blur(22px) saturate(1.4); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); animation: pop .12s ease-out; }
+.start-menu button:hover, .start-menu button:focus-visible { background: rgba(255, 255, 255, .1); }
+.toasts { bottom: 76px; }
+.toast { background: var(--glass); backdrop-filter: blur(18px); border: 1px solid var(--edge); border-left: 3px solid var(--accent); border-radius: 10px; }
+.win { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); animation: pop .12s ease-out; }
+.win-bar { background: rgba(255, 255, 255, .05); border-bottom: 1px solid var(--edge); padding: .45rem .6rem; }
+.win-title { font-weight: 500; }
+.win-btn { width: 2rem; height: 1.6rem; border-radius: 6px; }
+.win-btn:last-child:hover { background: #d9534f; }
+.gate { background: radial-gradient(900px 600px at 20% 10%, rgba(88, 120, 255, .28), transparent 60%), radial-gradient(800px 600px at 85% 90%, rgba(255, 110, 160, .18), transparent 60%), var(--bg); }
+.gate-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+button.primary { box-shadow: 0 4px 14px rgba(108, 180, 255, .3); }
+.files .entry:hover { background: rgba(255, 255, 255, .08); }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .win, .start-menu { animation: none; } .taskbar button { transition: none; } }
