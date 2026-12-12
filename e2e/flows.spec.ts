@@ -151,9 +151,9 @@ test.describe("desktop", () => {
     const before = await win.boundingBox();
     const bar = win.locator(".win-bar");
     const b = (await bar.boundingBox())!;
-    await page.mouse.move(b.x + 40, b.y + 10);
+    await page.mouse.move(b.x + b.width / 2, b.y + 10);
     await page.mouse.down();
-    await page.mouse.move(b.x + 200, b.y + 120, { steps: 5 });
+    await page.mouse.move(b.x + b.width / 2 + 160, b.y + 120, { steps: 5 });
     await page.mouse.up();
     const after = await win.boundingBox();
     expect(after!.x).toBeGreaterThan(before!.x + 100);
@@ -175,11 +175,13 @@ test.describe("desktop", () => {
     await menuItem(page, "Settings").click();
     await expect(page.getByTestId("space-text")).toContainText("42% used");
     await expect(page.getByTestId("space-usage")).toContainText("Data");
+    await page.getByRole("tab", { name: "Notices" }).click();
     await page.getByLabel("Warn at % full").fill("60");
     await page.getByLabel(/Check for new versions/).uncheck();
     await page.getByTestId("save-settings").click();
     await expect(page.getByTestId("settings-msg")).toHaveText("Saved.");
     expect(await page.evaluate(() => (window as any).__mock.settings)).toMatchObject({ warnPercent: 60, updateCheck: false });
+    await page.getByRole("tab", { name: "Drive" }).click();
     await page.getByTestId("drive-check").click();
     await expect(page.getByTestId("settings-msg")).toHaveText("Drive check passed.");
   });

@@ -56,7 +56,10 @@ export class WindowManager {
     w.minimized = false;
     w.node.hidden = false;
     w.node.style.zIndex = String(++this.z);
-    for (const o of this.wins.values()) o.focused = o.id === id;
+    for (const o of this.wins.values()) {
+      o.focused = o.id === id;
+      o.node.classList.toggle("focused", o.focused);
+    }
     this.onChange(this.list());
   }
 

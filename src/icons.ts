@@ -30,6 +30,11 @@ import up_icon from "@phosphor-icons/core/assets/regular/arrow-up.svg?raw";
 import heartbeat_icon from "@phosphor-icons/core/assets/regular/heartbeat.svg?raw";
 import backup_icon from "@phosphor-icons/core/assets/regular/floppy-disk.svg?raw";
 import key_icon from "@phosphor-icons/core/assets/regular/key.svg?raw";
+import list_icon from "@phosphor-icons/core/assets/regular/list-bullets.svg?raw";
+import home_icon from "@phosphor-icons/core/assets/regular/house.svg?raw";
+import pdf_icon from "@phosphor-icons/core/assets/regular/file-pdf.svg?raw";
+import picture_icon from "@phosphor-icons/core/assets/regular/file-image.svg?raw";
+import text_icon from "@phosphor-icons/core/assets/regular/file-text.svg?raw";
 import folder_icon from "@phosphor-icons/core/assets/regular/folder-simple.svg?raw";
 
 const LOGO = `<svg viewBox="0 0 32 32"><defs><linearGradient id="@ID@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff7ab0"/></linearGradient></defs><path d="M6 5h20a2 2 0 0 1 2 2v9a12 12 0 0 1-12 12A12 12 0 0 1 4 16V7a2 2 0 0 1 2-2z" fill="url(#@ID@)"/><path d="M10 11h12" stroke="#0d1017" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="18.5" r="2.4" fill="#0d1017"/></svg>`;
@@ -61,6 +66,11 @@ const ICONS = {
   backup: backup_icon,
   key: key_icon,
   folder: folder_icon,
+  list: list_icon,
+  home: home_icon,
+  pdf: pdf_icon,
+  picture: picture_icon,
+  text: text_icon,
   logo: LOGO,
 } as const;
 
