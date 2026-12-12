@@ -23,6 +23,7 @@ jobs:
           New-Item -ItemType Directory -Force dist-drive/Shell, dist-drive/Apps, dist-drive/Data, dist-drive/Licenses | Out-Null
           Copy-Item src-tauri/target/release/pocketop.exe dist-drive/Shell/Pocketop.exe
           Copy-Item LICENSE dist-drive/Licenses/Pocketop-MPL-2.0.txt
+          ./scripts/fetch-apps.ps1 -Drive dist-drive
           Set-Content dist-drive/Start-Pocketop.bat '@echo off','start "" "%~dp0Shell\Pocketop.exe"'
           Compress-Archive -Path dist-drive/* -DestinationPath "Pocketop-${{ github.ref_name }}-windows.zip"
           (Get-FileHash "Pocketop-${{ github.ref_name }}-windows.zip" -Algorithm SHA256).Hash.ToLower() + "  Pocketop-${{ github.ref_name }}-windows.zip" | Set-Content SHA256SUMS.txt

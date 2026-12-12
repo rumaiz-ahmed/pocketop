@@ -3,35 +3,102 @@ on:
   push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 
 jobs:
-  check:
+  frontend:
+    name: Frontend (lint, types, unit, headers, licenses, build)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run check:headers
+      - run: npm run check:apps
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: npm licenses
+        run: npx --yes license-checker-rseidelsohn --production --onlyAllow "MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;MPL-2.0;0BSD;CC0-1.0;Unlicense;BlueOak-1.0.0" --excludePrivatePackages
+      - run: npm run build
+      - run: npm run perf:budget
+
+  rust:
+    name: Rust (fmt, clippy, tests, licenses)
+    runs-on: windows-latest
+    defaults: { run: { working-directory: src-tauri } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+        working-directory: .
+      - run: npm run build
+        working-directory: .
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-deny }
+      - run: cargo deny check licenses advisories
+
+  e2e:
+    name: End-to-end (Playwright on Edge) and performance
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run test:e2e
+      - run: npm run test:perf
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-traces, path: test-results/, retention-days: 7 }
+
+  rust-perf:
+    name: Rust performance (vault, release mode)
+    runs-on: windows-latest
+    defaults: { run: { working-directory: src-tauri } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      - run: npm ci
+        working-directory: .
+      - run: npm run build
+        working-directory: .
+      - run: cargo test --release -- --ignored --nocapture
+
+  app-smoke:
+    name: Real app (build, start-up time)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: dtolnay/rust-toolchain@stable
-        with: { components: "rustfmt, clippy" }
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - name: MPL headers
-        run: npm run check:headers
-      - name: TypeScript
+      - run: npx tauri build --no-bundle -- --features e2e-debug
+      - name: Real-app end-to-end (real vault, real files, via WebView2 debug port)
+        run: npm run test:real
+      - name: Diagnostics (WebView2 runtime and processes)
+        if: failure()
+        shell: pwsh
         run: |
-          npm run lint
-          npm run typecheck
-          npm test
-      - name: npm licenses
-        run: npx --yes license-checker-rseidelsohn --production --onlyAllow "MIT;ISC;Apache-2.0;BSD-2-Clause;BSD-3-Clause;MPL-2.0;0BSD;CC0-1.0;Unlicense;Python-2.0;BlueOak-1.0.0" --excludePrivatePackages
-      - name: Build frontend
-        run: npm run build
-      - name: Rust
-        working-directory: src-tauri
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with: { manifest-path: src-tauri/Cargo.toml, command: check licenses }
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+          Get-Process | Where-Object { $_.Name -match 'pocketop|webview2' } | Select-Object Name, Id
+          try { (Invoke-WebRequest http://127.0.0.1:9333/json/version -UseBasicParsing).Content } catch { "no debug port: $_" }
+      - name: Start-up time (generous budget; CI machines are slow)
+        shell: pwsh
+        run: ./scripts/measure-startup.ps1 -Runs 3 -BudgetMs 6000

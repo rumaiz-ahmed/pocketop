@@ -10,14 +10,28 @@ It is **not** an operating system, not a bootable USB and not a virtual machine.
 
 <!-- TODO: screenshot -->
 
-## What works today
+## What works today (v0.1 MVP, Windows)
 
-- Tauri v2 shell window with a taskbar, start menu and clock.
-- Finds apps in `Apps/<name>/pocketop-app.json` and launches them, relative to the drive (no drive letters).
-- Tracks launched apps in the taskbar until they close.
-- WebView2 data is redirected to `Data/.webview2` on the drive (see [docs/RESEARCH.md](docs/RESEARCH.md)).
+- First run: plain-language terms, then **mandatory encryption setup** (standard edition) with a one-time recovery key. See [docs/ENCRYPTION.md](docs/ENCRYPTION.md).
+- Unlock screen, **lock workspace**, and **eject safely** (saves, locks, quits).
+- Desktop with taskbar, start menu, clock and movable, minimizable windows.
+- Built-in **Files** (browse, new folder, delete, add a file from this computer) and a **viewer** (PDF, images, text).
+- **Settings**: drive space and what is using it, drive health check, one-click backup of the encrypted data, shortcuts to Windows Wi-Fi / volume / display, notice thresholds, update-check switch, change password, terms.
+- Storage notices at 70% (once) and 90% (repeats), thresholds configurable.
+- Optional quiet update notice from GitHub Releases (off switch in Settings).
+- Launches portable apps found in `Apps/<name>/pocketop-app.json` and tracks them in the taskbar. A browser template with its profile in the encrypted workspace and its cache in a throwaway folder is in `packaging/Apps/browser/`.
+- Developer edition (no encryption).
+- Atomic writes, rolling backup of the encrypted data, WebView2 data kept on the drive.
 
-Not built yet: encryption, bundled browser/file manager/viewer, settings, update notice, app catalog, website. See the roadmap.
+**Third-party apps** (browser, file manager, document viewer) are not stored in this repo. They are pinned and hash-verified in `packaging/apps.lock.json` and fetched by `scripts/fetch-apps.ps1` (or `package-local.ps1 -WithApps`). See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for licenses and what still needs verifying. Not built: app catalog / "Get apps", installer-download notice, website, signing.
+
+## Try it on a real USB drive
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package-local.ps1 -Out E:\
+```
+
+Then double-click `E:\Start-Pocketop.bat`. Add `-Developer` for the developer edition. (The flag only applies to that one script run.)
 
 ## Drive layout
 
@@ -48,7 +62,23 @@ npm run tauri dev
 
 Portable build (no installer): `npm run tauri build -- --no-bundle` produces `src-tauri/target/release/pocketop.exe`.
 
-Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run check:headers`, and in `src-tauri/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`.
+## Tests and checks
+
+| What | Command |
+|---|---|
+| Lint, types | `npm run lint`, `npm run typecheck` |
+| TypeScript unit tests | `npm test` |
+| Rust unit tests (vault, paths, settings, storage) | `cd src-tauri; cargo test` |
+| End-to-end, UI flows with a mocked backend (Playwright on Edge, incl. accessibility) | `npm run test:e2e` |
+| End-to-end, **real app** (real vault and files, through WebView2's debug port) | build the exe, then `npm run test:real` |
+| Performance: UI budgets on the production build | `npm run test:perf` |
+| Performance: bundle size budget | `npm run build; npm run perf:budget` |
+| Performance: vault speed (release mode) | `cd src-tauri; cargo test --release -- --ignored --nocapture` |
+| Performance: real app start-up | `powershell -ExecutionPolicy Bypass -File scripts\measure-startup.ps1` |
+| MPL headers | `npm run check:headers` |
+| Rust format, lint, licenses | `cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo deny check` |
+
+CI runs all of these on `windows-latest`.
 
 ## Known limits
 

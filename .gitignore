@@ -8,3 +8,5 @@ dev-drive/Apps/*
 dev-drive/Data/*
 !dev-drive/**/.gitkeep
 *.log
+test-results/
+playwright-report/
