@@ -4,4 +4,4 @@
 
 import { defineConfig } from "@playwright/test";
 
-export default defineConfig({ testDir: "e2e", testMatch: "real-app.spec.ts", workers: 1, reporter: "list" });
+export default defineConfig({ testDir: "e2e", testMatch: ["real-app.spec.ts", "real-browser.spec.ts"], workers: 1, reporter: "list" });
