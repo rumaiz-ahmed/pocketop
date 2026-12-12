@@ -20,6 +20,8 @@ use tauri::{
 };
 
 const MAIN: &str = "main";
+/// A page can ask for new windows in a loop; each tab is a whole web view, so cap them.
+const MAX_TABS: usize = 12;
 const HOME: &str = "https://duckduckgo.com/";
 const SEARCH: &str = "https://duckduckgo.com/?q=";
 
@@ -88,7 +90,15 @@ pub fn normalize(input: &str) -> Result<Url, String> {
 }
 
 fn allowed(url: &Url) -> bool {
-    matches!(url.scheme(), "http" | "https") && url.host_str().is_some()
+    matches!(url.scheme(), "http" | "https") && url.host_str().is_some_and(|h| !is_app_host(h))
+}
+
+/// Tauri serves Pocketop's own pages and IPC from these hosts on Windows. No tab may load them.
+fn is_app_host(host: &str) -> bool {
+    let h = host.trim_end_matches('.').to_ascii_lowercase();
+    ["tauri.localhost", "ipc.localhost", "asset.localhost"]
+        .iter()
+        .any(|app| h == *app || h.ends_with(&format!(".{app}")))
 }
 
 fn urlencode(s: &str) -> String {
@@ -181,6 +191,9 @@ fn emit(app: &AppHandle, ev: TabEvent) {
 fn add_tab(app: &AppHandle, url: Url) -> Result<u32, String> {
     let window = main_window(app)?;
     let st = app.state::<BrowserState>();
+    if st.tabs.lock().unwrap().len() >= MAX_TABS {
+        return Err("Too many tabs are open. Close one first.".into());
+    }
     let r = *st.rect.lock().unwrap();
     let id = {
         let mut n = st.next.lock().unwrap();
@@ -192,6 +205,8 @@ fn add_tab(app: &AppHandle, url: Url) -> Result<u32, String> {
     let new_app = app.clone();
     let title_app = app.clone();
     let mut builder = WebviewBuilder::new(format!("tab-{id}"), WebviewUrl::External(url))
+        // Private mode: cookies, history and cache stay in memory, not on the drive.
+        .incognito(true)
         .on_navigation(move |u| {
             if !allowed(u) && u.as_str() != "about:blank" {
                 return false;
@@ -390,6 +405,19 @@ mod tests {
         assert!(normalize("javascript://x/%0aalert(1)").is_err());
         assert!(normalize("tauri://localhost").is_err());
         assert!(normalize("ftp://example.com").is_err());
+    }
+
+    #[test]
+    fn pocketops_own_origins_are_refused() {
+        for bad in [
+            "http://tauri.localhost/",
+            "https://TAURI.localhost./x",
+            "http://ipc.localhost/",
+            "http://a.asset.localhost/",
+        ] {
+            assert!(normalize(bad).is_err(), "{bad}");
+        }
+        assert!(normalize("http://localhost:3000").is_ok());
     }
 
     #[test]

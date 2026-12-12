@@ -36,7 +36,9 @@ Status: **handled**, **partial**, **planned**, or **out of scope**. To add one: 
   the window's page area, so they always draw above our own HTML. To avoid covering other things, the
   page is hidden while the browser window is not in front, is minimized, or the start menu is open.
 - The rendering engine is the system's WebView2 (Edge's engine). Pocketop does not ship its own engine.
-- Browsing data (cookies, cache, history) lives in `Data/.webview2` on the drive and is **not**
-  encrypted by Pocketop's vault. Lock closes all tabs but does not erase that folder.
+- Tabs run in WebView2 private mode, so cookies, history and cache are not kept after the tabs close
+  (sign-ins are forgotten). This is not a "no trace" promise: Windows may still page memory to disk,
+  and the network you are on can see which sites are visited.
+- At most 12 tabs can be open at once.
 - Web pages get no access to Pocketop commands. Only `http` and `https` addresses open.
 - Only one browser window exists; tabs live inside it.
