@@ -37,7 +37,7 @@ foreach ($a in $cfg.apps) {
         New-Item -ItemType Directory -Force $dest | Out-Null
         Copy-Item (Join-Path $src "*") $dest -Recurse -Force
         $manifest = Join-Path $pkg "Apps\$($a.id)\pocketop-app.json"
-        if (Test-Path $manifest) { Copy-Item $manifest $dest -Force }
+        Copy-Item (Join-Path $pkg "Apps\$($a.id)\*") $dest -Force
         $licDest = Join-Path $Drive "Licenses\$($a.id)"
         New-Item -ItemType Directory -Force $licDest | Out-Null
         foreach ($l in $a.licenseFiles) { Copy-Item (Join-Path $pkg "licenses\$l") $licDest -Force }

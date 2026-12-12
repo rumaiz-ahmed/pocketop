@@ -10,13 +10,13 @@ Pocketop launches these as **separate programs**. They are not part of Pocketop'
 
 License texts are in `packaging/licenses/` and copied to `Licenses/<id>/` on the drive.
 
-## Status: portable behaviour is NOT yet verified
+## Portable behaviour
 
-`portableVerified` is `false` for all three. Before listing anything as "leaves nothing on the host", run each with an empty profile and diff `%APPDATA%`, `%LOCALAPPDATA%` and the registry. Known open points:
+Tested on 2026-12-11 by launching each once and diffing `%APPDATA%`, `%LOCALAPPDATA%` and the Explorer++ registry key:
 
-- **Helium:** launched with `--user-data-dir={workspace}/browser-profile --disk-cache-dir={cache}`. It ships `helium_update_helper.exe` / WinSparkle (self-updater); decide whether to disable it so updates come only through our pinned-version PRs. Needs a check that nothing is written under `%LOCALAPPDATA%`.
-- **Explorer++:** stores settings in the registry unless run in its config-file mode. Not tested here.
-- **SumatraPDF:** the single `.exe` build normally writes settings under `%APPDATA%`. Needs its portable/settings-folder option tested.
+- **Explorer++:** portable when a `config.xml` sits next to the exe (we ship one). No registry key was created and settings were saved to that file.
+- **SumatraPDF:** wrote its settings next to the exe and created nothing in AppData. Only first launch was tested, not opening documents.
+- **Helium: NOT yet tested** (`portableVerified: false`). It is launched with `--user-data-dir={workspace}/browser-profile --disk-cache-dir={cache}`. Still to check: nothing written under `%LOCALAPPDATA%`, and whether to disable its self-updater (`helium_update_helper.exe`, WinSparkle) so updates come only through our pinned-version PRs.
 
 ## For the project owner to decide (I am not a lawyer)
 

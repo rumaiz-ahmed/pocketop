@@ -12,7 +12,10 @@
       "sizeBytes": 207179757,
       "stripTopFolder": true,
       "license": "GPL-3.0 (Helium) plus BSD-3-Clause (ungoogled-chromium) plus Chromium component licenses",
-      "licenseFiles": ["browser/LICENSE-helium-windows-GPL-3.0.txt", "browser/LICENSE-ungoogled-chromium-BSD-3-Clause.txt"],
+      "licenseFiles": [
+        "browser/LICENSE-helium-windows-GPL-3.0.txt",
+        "browser/LICENSE-ungoogled-chromium-BSD-3-Clause.txt"
+      ],
       "portableVerified": false
     },
     {
@@ -26,8 +29,11 @@
       "sizeBytes": 2392706,
       "stripTopFolder": false,
       "license": "GPL-3.0",
-      "licenseFiles": ["files/License-GPL-3.0.txt"],
-      "portableVerified": false
+      "licenseFiles": [
+        "files/License-GPL-3.0.txt"
+      ],
+      "portableVerified": true,
+      "verifiedNotes": "Verified 2026-12-11: with a config.xml next to the exe it wrote no registry key and saved settings to config.xml. We ship that file."
     },
     {
       "id": "viewer",
@@ -40,8 +46,12 @@
       "sizeBytes": 10031830,
       "stripTopFolder": false,
       "license": "GPL-3.0 with additional component licenses (see AUTHORS)",
-      "licenseFiles": ["viewer/COPYING-GPL-3.0.txt", "viewer/AUTHORS.txt"],
-      "portableVerified": false
+      "licenseFiles": [
+        "viewer/COPYING-GPL-3.0.txt",
+        "viewer/AUTHORS.txt"
+      ],
+      "portableVerified": true,
+      "verifiedNotes": "Verified 2026-12-11 (first launch only): settings written next to the exe, nothing created in AppData. Opening documents and file-association prompts not yet tested."
     }
   ]
 }
