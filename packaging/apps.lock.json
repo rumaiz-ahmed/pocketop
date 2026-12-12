@@ -1,4 +1,57 @@
 {
-  "_comment": "Pinned third-party apps fetched at build time by scripts/fetch-apps.ps1. Every entry needs a version, url, sha256 and license before it can be fetched. Left empty on purpose until the project owner approves each download and license.",
-  "apps": []
+  "_comment": "Pinned third-party apps fetched by scripts/fetch-apps.ps1. Each is a separate program that Pocketop launches; none is part of Pocketop's own code. sha256 is of the downloaded archive. portableVerified stays false until the app has been tested to write its data only inside the drive.",
+  "apps": [
+    {
+      "id": "browser",
+      "displayName": "Browser",
+      "upstream": "Helium (imputnet/helium-windows)",
+      "version": "0.23.1.1",
+      "url": "https://github.com/imputnet/helium-windows/releases/download/0.23.1.1/helium_0.23.1.1_x64-windows.zip",
+      "sha256": "40bca501eb5a79e9701b0bb6036fedbfbc7f6ba5d55b52cc2591d36ce64a395a",
+      "sha256Source": "matches the digest GitHub publishes for the release asset",
+      "sizeBytes": 207179757,
+      "stripTopFolder": true,
+      "license": "GPL-3.0 (Helium) plus BSD-3-Clause (ungoogled-chromium) plus Chromium component licenses",
+      "licenseFiles": [
+        "browser/LICENSE-helium-windows-GPL-3.0.txt",
+        "browser/LICENSE-ungoogled-chromium-BSD-3-Clause.txt"
+      ],
+      "portableVerified": false
+    },
+    {
+      "id": "files",
+      "displayName": "File manager",
+      "upstream": "Explorer++ (derceg/explorerplusplus)",
+      "version": "1.4.0",
+      "url": "https://github.com/derceg/explorerplusplus/releases/download/version-1.4.0/explorerpp_x64.zip",
+      "sha256": "81ec54586dfef888b886d409afa22e31f22d4f6ba35d52d93074b4ee64b79b0c",
+      "sha256Source": "computed by us on first download; upstream publishes no checksum (trust on first use)",
+      "sizeBytes": 2392706,
+      "stripTopFolder": false,
+      "license": "GPL-3.0",
+      "licenseFiles": [
+        "files/License-GPL-3.0.txt"
+      ],
+      "portableVerified": true,
+      "verifiedNotes": "Verified 2026-12-11: with a config.xml next to the exe it wrote no registry key and saved settings to config.xml. We ship that file."
+    },
+    {
+      "id": "viewer",
+      "displayName": "Document viewer",
+      "upstream": "SumatraPDF (sumatrapdfreader)",
+      "version": "3.6.1",
+      "url": "https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64.zip",
+      "sha256": "98b33a518d42986856d225064b0cd2d3643ecf78cbf84ab873d26cc51877a544",
+      "sha256Source": "computed by us on first download; upstream publishes no checksum (trust on first use)",
+      "sizeBytes": 10031830,
+      "stripTopFolder": false,
+      "license": "GPL-3.0 with additional component licenses (see AUTHORS)",
+      "licenseFiles": [
+        "viewer/COPYING-GPL-3.0.txt",
+        "viewer/AUTHORS.txt"
+      ],
+      "portableVerified": true,
+      "verifiedNotes": "Verified 2026-12-11 (first launch only): settings written next to the exe, nothing created in AppData. Opening documents and file-association prompts not yet tested."
+    }
+  ]
 }

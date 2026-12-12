@@ -3,8 +3,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Builds the drive layout into a folder or a USB drive, ready to double-click.
-# Usage: .\scripts\package-local.ps1 -Out E:\           (add -Developer for the developer edition)
-param([Parameter(Mandatory)][string]$Out, [switch]$Developer, [switch]$SkipBuild)
+# Usage: .\scripts\package-local.ps1 -Out E:\ [-Developer] [-WithApps]  (-WithApps downloads the pinned third-party apps)
+param([Parameter(Mandatory)][string]$Out, [switch]$Developer, [switch]$SkipBuild, [switch]$WithApps)
 
 $ErrorActionPreference = "Stop"
 $repo = Resolve-Path "$PSScriptRoot\.."
@@ -17,4 +17,5 @@ Copy-Item $exe (Join-Path $Out "Shell\Pocketop.exe") -Force
 Copy-Item (Join-Path $repo "LICENSE") (Join-Path $Out "Licenses\Pocketop-MPL-2.0.txt") -Force
 Set-Content (Join-Path $Out "Start-Pocketop.bat") '@echo off', 'start "" "%~dp0Shell\Pocketop.exe"' -Encoding ascii
 if ($Developer) { Set-Content (Join-Path $Out "Shell\edition.txt") "developer" -Encoding ascii }
+if ($WithApps) { & (Join-Path $PSScriptRoot "fetch-apps.ps1") -Drive $Out }
 Write-Host "Ready: double-click $Out\Start-Pocketop.bat"
