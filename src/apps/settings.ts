@@ -28,7 +28,15 @@ export function openSettings(wm: WindowManager, status: Status, onLock: () => vo
       const pct = percentUsed(i.total, i.free);
       meter.setAttribute("value", String(pct));
       spaceText.textContent = `${pct}% used Â· ${formatBytes(i.free)} free of ${formatBytes(i.total)}`;
-      usage.replaceChildren(...(await spaceUsage()).slice(0, 8).map((u) => el("li", {}, [`${u.name}: ${formatBytes(u.bytes)}`])));
+      const items = (await spaceUsage()).slice(0, 8);
+      const max = Math.max(1, ...items.map((u) => u.bytes));
+      usage.replaceChildren(
+        ...items.map((u) => {
+          const bar = el("span", { class: "bar" }, [el("i")]);
+          bar.firstElementChild!.setAttribute("style", `width:${Math.max(2, Math.round((u.bytes / max) * 100))}%`);
+          return el("li", {}, [el("span", { class: "u-name" }, [u.name]), bar, el("span", { class: "u-size" }, [formatBytes(u.bytes)])]);
+        }),
+      );
     } catch (e) {
       fail(e);
     }
@@ -68,7 +76,7 @@ export function openSettings(wm: WindowManager, status: Status, onLock: () => vo
       meter, spaceText, usage,
       el("div", { class: "toolbar" }, [
         iconBtn("Check drive health", "heartbeat", async () => {
-          say("Checking… this writes and reads back 16 MB.");
+          say("Checkingâ€¦ this writes and reads back 16 MB.");
           try {
             say((await driveCheck()) ? "Drive check passed." : "Warning: data read back did not match. This drive may be faulty or fake.");
           } catch (e) { fail(e); }
@@ -106,7 +114,7 @@ export function openSettings(wm: WindowManager, status: Status, onLock: () => vo
           ]),
         ]
       : [card("security", "shield", "Security", "Developer edition", [el("p", { class: "note" }, ["Developer edition: your data is not encrypted."])])]),
-    card("about", "info", "About", `Pocketop ${status.version} · ${status.edition} edition`, [
+    card("about", "info", "About", `Pocketop ${status.version} Â· ${status.edition} edition`, [
       el("details", {}, [el("summary", {}, ["Terms of use"]), ...TERMS.map((t) => el("p", {}, [t]))]),
     ]),
   ];
@@ -125,6 +133,19 @@ export function openSettings(wm: WindowManager, status: Status, onLock: () => vo
     ),
   ]);
   const root = el("div", { class: "settings-app" }, [nav, scroller]);
+  // Highlight the section being read in the sidebar.
+  if (typeof IntersectionObserver !== "undefined") {
+    const spy = new IntersectionObserver(
+      (entries) => {
+        const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (!top) return;
+        const label = top.target.querySelector("h2")?.textContent;
+        nav.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.textContent === label));
+      },
+      { root: scroller, rootMargin: "0px 0px -60% 0px" },
+    );
+    sections.forEach((sec) => spy.observe(sec));
+  }
   wm.open("settings", "Settings", root, { w: 720, h: 560 });
   void refreshDrive();
 }

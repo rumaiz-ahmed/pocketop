@@ -222,7 +222,6 @@ meter::-webkit-meter-optimum-value, meter::-webkit-meter-suboptimum-value, meter
 .files .entry:hover { background: var(--accent-surface); }
 .files .entry .icon { color: var(--muted-foreground); }
 .files li { border-radius: var(--radius-md); }
-.files-app .toolbar:first-child { align-items: center; }
 
 /* Windows and gates */
 .win-btn { width: 2rem; height: 1.7rem; padding: 0; background: transparent; border: 0; color: var(--muted-foreground); }
@@ -255,3 +254,45 @@ meter::-webkit-meter-optimum-value, meter::-webkit-meter-suboptimum-value, meter
 }
 [hidden] { display: none !important; }
 .settings-app { height: calc(100% + 1.5rem); }
+
+/* ---- Files: toolbar, table-style rows, footer ---- */
+.files-app { display: flex; flex-direction: column; height: calc(100% + 1.5rem); margin: -.75rem; }
+.files-bar { display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+.crumb { flex: 1; min-width: 0; display: flex; align-items: center; gap: .5rem; height: 2.25rem; padding: 0 .75rem; border: 1px solid var(--input); border-radius: var(--radius-md); background: oklch(1 0 0 / 4%); }
+.crumb .icon { color: var(--muted-foreground); }
+.crumb .path { font: .85rem ui-monospace, "Cascadia Mono", monospace; opacity: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-wrap.small { padding: 0 .7rem; width: 11rem; flex: none; border-radius: var(--radius-md); background: oklch(1 0 0 / 4%); border-color: var(--input); }
+.files-filter { height: 2.1rem; padding: 0; border: 0; background: transparent; box-shadow: none; flex: 1; min-width: 0; font-size: .85rem; }
+.files-filter:focus-visible { box-shadow: none; }
+.files-head, .files .row { display: grid; grid-template-columns: 1fr 5.5rem 2.2rem; align-items: center; gap: .5rem; padding: 0 .75rem; }
+.files-head { height: 1.9rem; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); border-bottom: 1px solid var(--border); }
+.files-head span:nth-child(2) { text-align: right; }
+.files-app .files { flex: 1; overflow: auto; margin: 0; padding: .3rem 0; gap: 0; }
+.files .row { padding: 0 .75rem 0 .35rem; border-radius: 0; }
+.files .row:hover { background: var(--accent-surface); }
+.files .row .entry { height: 2.4rem; min-width: 0; padding: 0 .5rem; background: transparent; border: 0; text-align: left; }
+.files .row .entry:hover { background: transparent; }
+.files .row.dir .entry .icon { color: oklch(0.82 0.12 85); }
+.entry-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files .row .size { min-width: 0; font-size: .8rem; color: var(--muted-foreground); opacity: 1; }
+.row-action { opacity: 0; transition: opacity .12s; }
+.files .row:hover .row-action, .row-action:focus-visible { opacity: 1; }
+.files .empty { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: 3rem 1rem; color: var(--muted-foreground); }
+.files .empty .icon { width: 2.5rem; height: 2.5rem; opacity: .6; }
+.files-app .error { margin: 0 .75rem; }
+.files-foot { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .9rem; padding: .7rem .75rem; border-top: 1px solid var(--border); background: oklch(0 0 0 / 18%); }
+.files-foot .toolbar { margin: 0; flex-wrap: nowrap; }
+.files-foot .field { flex: 1; min-width: 0; }
+.files-foot .count { grid-column: 1 / -1; font-size: .78rem; }
+
+/* ---- Settings: stats and usage bars ---- */
+[data-testid="space-text"] { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; margin: .2rem 0 0; }
+.plain[data-testid="space-usage"] { display: flex; flex-direction: column; gap: .5rem; margin: .4rem 0; }
+.plain[data-testid="space-usage"] li { display: grid; grid-template-columns: 6rem 1fr 4.5rem; align-items: center; gap: .75rem; font-size: .85rem; }
+.u-size { text-align: right; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.bar { height: .4rem; border-radius: 999px; background: oklch(1 0 0 / 10%); overflow: hidden; display: block; }
+.bar i { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.settings-nav { position: sticky; top: 0; }
+@media (max-width: 700px) { .files-foot { grid-template-columns: 1fr; } .search-wrap.small { width: 8rem; } }
+.search-wrap input[type=search] { height: auto; padding: .45rem 0; border: 0; background: transparent; box-shadow: none; }
+.files-foot .toolbar { align-items: flex-end; }
