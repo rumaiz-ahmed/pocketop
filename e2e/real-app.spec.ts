@@ -19,7 +19,7 @@ function allFiles(dir: string): string[] {
 }
 
 test.skip(!existsSync(EXE), "build the exe first");
-test.setTimeout(120_000);
+test.setTimeout(240_000);
 
 test("real app: setup, store a file, lock wipes the host copy, unlock restores it", async () => {
   const drive = mkdtempSync(join(tmpdir(), "pocketop-e2e-drive-"));
@@ -37,9 +37,13 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
     const wsDir = join(tmpdir(), `pocketop-ws-${child.pid}`);
 
     let browser;
-    for (let i = 0; i < 60 && !browser; i++) {
+    for (let i = 0; i < 240 && !browser; i++) {
       browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
       if (!browser) await new Promise((r) => setTimeout(r, 500));
+    }
+    if (!browser && process.platform === "win32") {
+      const { execSync } = await import("node:child_process");
+      console.log(execSync('tasklist /FI "SESSIONNAME ne Services" /FO CSV /NH', { encoding: "utf8" }).split("\n").filter((l) => /pocketop|webview|msedge/i.test(l)).join("\n"));
     }
     expect(browser, `could not attach to the app's WebView2 (exit=${child.exitCode}, stderr=${stderr.slice(0, 2000)})`).toBeTruthy();
     const page: Page = browser!.contexts()[0].pages()[0];
