@@ -37,9 +37,21 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
     const wsDir = join(tmpdir(), `pocketop-ws-${child.pid}`);
 
     let browser;
-    for (let i = 0; i < 240 && !browser; i++) {
-      browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
+    for (let i = 0; i < 120 && !browser; i++) {
+      // Prefer the port WebView2 itself reports, if it wrote one.
+      let port = PORT;
+      const wv = join(drive, "Data", ".webview2");
+      if (existsSync(wv)) {
+        const f = allFiles(wv).find((x) => x.endsWith("DevToolsActivePort"));
+        if (f) port = Number(readFileSync(f, "utf8").split(/\r?\n/)[0]) || PORT;
+      }
+      browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined);
       if (!browser) await new Promise((r) => setTimeout(r, 500));
+    }
+    if (!browser) {
+      const wv = join(drive, "Data", ".webview2");
+      console.log("webview2 data folder:", existsSync(wv) ? allFiles(wv).filter((x) => /DevTools|Local State|lockfile/.test(x)).join("\n") : "missing");
+      for (const x of existsSync(wv) ? allFiles(wv).filter((y) => y.endsWith("DevToolsActivePort")) : []) console.log(x, readFileSync(x, "utf8"));
     }
     if (!browser && process.platform === "win32") {
       const { execSync } = await import("node:child_process");
