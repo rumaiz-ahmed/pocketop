@@ -30,8 +30,10 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
   try {
     child = spawn(EXE, [], {
       env: { ...process.env, POCKETOP_ROOT: drive, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
-      stdio: "ignore",
+      stdio: ["ignore", "ignore", "pipe"],
     });
+    let stderr = "";
+    child.stderr?.on("data", (d) => (stderr += String(d)));
     const wsDir = join(tmpdir(), `pocketop-ws-${child.pid}`);
 
     let browser;
@@ -39,7 +41,7 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
       browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => undefined);
       if (!browser) await new Promise((r) => setTimeout(r, 500));
     }
-    expect(browser, "could not attach to the app's WebView2").toBeTruthy();
+    expect(browser, `could not attach to the app's WebView2 (exit=${child.exitCode}, stderr=${stderr.slice(0, 2000)})`).toBeTruthy();
     const page: Page = browser!.contexts()[0].pages()[0];
 
     // First run: terms, then mandatory encryption setup.

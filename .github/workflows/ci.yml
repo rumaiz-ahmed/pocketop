@@ -43,8 +43,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with: { manifest-path: src-tauri/Cargo.toml, command: check licenses advisories }
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-deny }
+      - run: cargo deny check licenses advisories
 
   e2e:
     name: End-to-end (Playwright on Edge) and performance
