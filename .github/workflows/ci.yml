@@ -43,8 +43,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with: { manifest-path: src-tauri/Cargo.toml, command: check licenses advisories }
+      - uses: taiki-e/install-action@v2
+        with: { tool: cargo-deny }
+      - run: cargo deny check licenses advisories
 
   e2e:
     name: End-to-end (Playwright on Edge) and performance
@@ -88,9 +89,16 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - run: npx tauri build --no-bundle
+      - run: npx tauri build --no-bundle -- --features e2e-debug
       - name: Real-app end-to-end (real vault, real files, via WebView2 debug port)
         run: npm run test:real
+      - name: Diagnostics (WebView2 runtime and processes)
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue | Select-Object pv
+          Get-Process | Where-Object { $_.Name -match 'pocketop|webview2' } | Select-Object Name, Id
+          try { (Invoke-WebRequest http://127.0.0.1:9333/json/version -UseBasicParsing).Content } catch { "no debug port: $_" }
       - name: Start-up time (generous budget; CI machines are slow)
         shell: pwsh
         run: ./scripts/measure-startup.ps1 -Runs 3 -BudgetMs 6000
