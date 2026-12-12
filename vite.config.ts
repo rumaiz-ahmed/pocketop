@@ -7,7 +7,8 @@ import { defineConfig } from "vite";
 // Fixed port so tauri.conf.json can point at it.
 export default defineConfig({
   clearScreen: false,
-  server: { port: 1420, strictPort: true },
+  // Rust build output is large and never part of the web app, so the file watcher skips it.
+  server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**"] } },
   build: {
     target: "es2022",
     outDir: "dist",
