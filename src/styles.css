@@ -380,3 +380,54 @@ meter::-webkit-meter-optimum-value, meter::-webkit-meter-suboptimum-value, meter
 .fadd .field input { width: 100%; min-width: 0; }
 .fadd .toolbar { min-width: 0; }
 .fadd button { flex: none; }
+
+/* Open apps on the taskbar: icon only, with a small indicator under the active one */
+.taskbar .task { position: relative; width: 2.6rem; height: 2.6rem !important; padding: 0 !important; display: grid; place-items: center; }
+.task .icon { width: 1.35rem; height: 1.35rem; }
+.task::after { content: ""; position: absolute; bottom: 3px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--muted-foreground); }
+.task.active::after { width: 14px; margin-left: -7px; border-radius: 3px; background: var(--accent); }
+.task.minimized { opacity: .65; }
+.task.external { display: grid; place-items: center; font-style: normal; border-radius: 9px; }
+
+/* ---- Browser toolbar (the browser window's own page) ---- */
+body.browser-ui { overflow: hidden; background: oklch(0.2 0 0); }
+body.browser-ui #app { display: flex; flex-direction: column; height: 88px; }
+.btabs { display: flex; align-items: flex-end; gap: 4px; height: 40px; padding: 6px 8px 0; background: oklch(0.16 0 0); }
+.btab { display: flex; align-items: center; min-width: 0; max-width: 14rem; flex: 0 1 14rem; height: 34px; border-radius: 9px 9px 0 0; background: transparent; }
+.btab.active { background: oklch(0.2 0 0); }
+.btab:not(.active):hover { background: var(--accent-surface); }
+.btab-main { flex: 1; min-width: 0; justify-content: flex-start; gap: .5rem; height: 100%; padding: 0 .3rem 0 .7rem; background: transparent; border: 0; font-weight: 400; font-size: .8rem; }
+.btab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btab-close { width: 1.5rem; height: 1.5rem; margin-right: .3rem; flex: none; }
+.btoolbar { display: flex; align-items: center; gap: .35rem; height: 48px; padding: 0 .6rem; }
+.btoolbar > button { width: 2.1rem; height: 2.1rem; padding: 0; }
+.baddress-wrap { flex: 1; display: flex; align-items: center; gap: .5rem; height: 2.1rem; padding: 0 .8rem; border: 1px solid var(--input); border-radius: 999px; background: oklch(1 0 0 / 6%); }
+.baddress-wrap:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px oklch(0.708 0 0 / 40%); }
+.baddress-wrap .icon { color: var(--muted-foreground); width: 1rem; height: 1rem; }
+.baddress { flex: 1; min-width: 0; height: auto; padding: .3rem 0; border: 0; background: transparent; box-shadow: none; font-size: .85rem; }
+.baddress:focus-visible { box-shadow: none; }
+.bstatus { color: var(--destructive); font-size: .78rem; max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Browser chrome, Safari-style: one toolbar row with a centred address pill, tabs beneath. */
+.btoolbar { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr) 8.5rem; align-items: center; gap: .6rem; height: 48px; padding: 0 .75rem; background: oklch(0.2 0 0); }
+.bnav { display: flex; gap: .15rem; }
+.btoolbar > .bnav > button { width: 2rem; height: 2rem; border-radius: 8px; }
+.baddress-wrap { position: relative; overflow: hidden; width: min(100%, 42rem); justify-self: center; height: 2rem; padding: 0 .8rem; border: 0; border-radius: 9px; background: oklch(1 0 0 / 9%); transition: background .15s ease, box-shadow .15s ease; }
+.baddress-wrap:hover { background: oklch(1 0 0 / 12%); }
+.baddress-wrap:focus-within { background: oklch(0.26 0 0); box-shadow: 0 0 0 3px oklch(0.62 0.19 255 / 55%); border: 0; }
+.baddress { text-align: center; font-size: .82rem; }
+.baddress:focus { text-align: left; }
+.bload { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: oklch(0.62 0.19 255); transform: scaleX(0); transform-origin: left; opacity: 0; }
+.bload.on { opacity: 1; animation: bload 1.6s ease-out forwards; }
+@keyframes bload { to { transform: scaleX(.9); } }
+.btabs { height: 40px; padding: 4px 8px 6px; gap: 6px; background: oklch(0.2 0 0); border-top: 1px solid oklch(1 0 0 / 6%); align-items: stretch; }
+.btab { height: 100%; flex: 0 1 15rem; border-radius: 8px; background: oklch(1 0 0 / 5%); transition: background .15s ease; }
+.btab.active { background: oklch(1 0 0 / 15%); }
+.btab:not(.active):hover { background: oklch(1 0 0 / 9%); }
+.btab-main { font-size: .78rem; }
+.btabs > button { align-self: center; width: 1.7rem; height: 1.7rem; border-radius: 7px; }
+@media (prefers-reduced-motion: reduce) { .bload.on { animation: none; transform: scaleX(.9); } }
+
+.browser { display: flex; flex-direction: column; height: 100%; background: oklch(0.2 0 0); }
+.bview { flex: 1; min-height: 0; display: grid; place-items: center; background: oklch(0.16 0 0); color: oklch(1 0 0 / 18%); }
+.bview .icon { width: 3rem; height: 3rem; }

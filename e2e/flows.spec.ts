@@ -137,7 +137,7 @@ test.describe("desktop", () => {
 
     await page.getByRole("button", { name: "Minimize Settings" }).click();
     await expect(page.locator("[data-win=settings]")).toBeHidden();
-    await page.getByTestId("task").filter({ hasText: "Settings" }).click();
+    await page.getByTestId("task").and(page.getByLabel("Settings")).click();
     await expect(page.locator("[data-win=settings]")).toBeVisible();
     await page.getByRole("button", { name: "Close Files" }).click();
     await expect(page.getByTestId("task")).toHaveCount(1);
@@ -161,10 +161,10 @@ test.describe("desktop", () => {
   });
 
   test("external apps launch and disappear from the taskbar when they exit", async ({ page }) => {
-    await open(page, { ...unlocked, apps: [{ id: "browser", name: "Browser", exe: "b.exe", args: [] }] });
+    await open(page, { ...unlocked, apps: [{ id: "notes", name: "Notes", exe: "n.exe", args: [] }] });
     await start(page).click();
-    await menuItem(page, "Browser").click();
-    await expect(page.locator(".task.external")).toHaveText("Browser");
+    await menuItem(page, "Notes").click();
+    await expect(page.locator(".task.external")).toHaveAttribute("aria-label", "Notes");
     await page.evaluate(() => (window as any).__mockEmit("app-exited", { pid: 4242, code: 0 }));
     await expect(page.locator(".task.external")).toHaveCount(0);
   });

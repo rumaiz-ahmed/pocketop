@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+mod browser;
 mod commands;
 mod config;
 mod fsutil;
@@ -31,12 +32,22 @@ fn relocate_webview2(layout: &DriveLayout) {
     }
 }
 
+/// Test-only (feature `e2e-debug`): the WebView2 argument that opens a debug port. Every webview
+/// in the app must use identical browser arguments or WebView2 refuses to share its profile.
+#[cfg(feature = "e2e-debug")]
+pub fn e2e_browser_args() -> Option<String> {
+    std::env::var("POCKETOP_DEBUG_PORT").ok().map(|port| {
+        format!("--remote-debugging-port={port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection")
+    })
+}
+
 pub fn run() {
     let layout = DriveLayout::discover();
     relocate_webview2(&layout);
 
     tauri::Builder::default()
         .manage(AppState::new(layout))
+        .manage(browser::BrowserState::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_status,
             commands::accept_terms,
@@ -61,6 +72,13 @@ pub fn run() {
             commands::open_system_settings,
             commands::list_wallpapers,
             commands::read_wallpaper,
+            browser::browser_bounds,
+            browser::browser_new_tab,
+            browser::browser_switch,
+            browser::browser_close_tab,
+            browser::browser_go,
+            browser::browser_nav,
+            browser::browser_close_all,
             launcher::list_apps,
             launcher::launch_app
         ])
@@ -72,10 +90,8 @@ pub fn run() {
             #[allow(unused_mut)]
             let mut builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
             #[cfg(feature = "e2e-debug")]
-            if let Ok(port) = std::env::var("POCKETOP_DEBUG_PORT") {
-                builder = builder.additional_browser_args(&format!(
-                    "--remote-debugging-port={port} --disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"
-                ));
+            if let Some(args) = e2e_browser_args() {
+                builder = builder.additional_browser_args(&args);
             }
             builder.build()?;
             Ok(())
@@ -86,6 +102,7 @@ pub fn run() {
             // Save and wipe decrypted data when the window is closed. If the save fails the
             // temp folder is kept rather than losing work.
             if let RunEvent::Exit = event {
+                browser::close_all(app);
                 let _ = app.state::<AppState>().lock();
             }
         });

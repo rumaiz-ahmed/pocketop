@@ -4,9 +4,10 @@
 
 import "./styles.css";
 import {
-  eject, getStatus, launchApp, listApps, listWallpapers, onAppExit, readWallpaper, setSettings, storageInfo, vaultLock, vaultSync,
+  browserCloseAll, eject, getStatus, launchApp, listApps, listWallpapers, onAppExit, readWallpaper, setSettings, storageInfo, vaultLock, vaultSync,
   type AppEntry, type Status,
 } from "./api";
+import { openBrowser } from "./apps/browser";
 import { openFiles } from "./apps/files";
 import { openSettings } from "./apps/settings";
 import { btn, el, errorText } from "./dom";
@@ -49,12 +50,31 @@ async function startDesktop(status: Status): Promise<void> {
   const toasts = el("div", { class: "toasts" });
   root.replaceChildren(desktop, startMenu, toasts, el("footer", { class: "taskbar" }, [startBtn, tasks, clock]));
 
+  function taskIcon(id: string): IconName {
+    if (id === "files") return "files";
+    if (id === "settings") return "settings";
+    if (id === "browser") return "globe";
+    if (id.startsWith("view:")) {
+      const n = id.toLowerCase();
+      return n.endsWith(".pdf") ? "pdf" : /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n) ? "picture" : "text";
+    }
+    return "app";
+  }
+
   function renderTasks(list: WinInfo[] = wm.list()) {
+    // Open apps show as icons only; the name is the tooltip and the accessible name.
     tasks.replaceChildren(
-      ...list.map((w) =>
-        btn(w.title, () => wm.toggle(w.id), { class: `task${w.focused ? " active" : ""}`, "data-testid": "task" }),
+      ...list.map((w) => {
+        const b = el("button", {
+          type: "button", class: `task${w.focused ? " active" : ""}${w.minimized ? " minimized" : ""}`,
+          "data-testid": "task", "aria-label": w.title, title: w.title,
+        }, [icon(taskIcon(w.id))]);
+        b.addEventListener("click", () => wm.toggle(w.id));
+        return b;
+      }),
+      ...[...running.values()].map((a) =>
+        el("span", { class: "task external", title: `${a.name} (running in its own window)`, "aria-label": a.name, role: "img" }, [icon(a.id === "browser" ? "globe" : "app")]),
       ),
-      ...[...running.values()].map((a) => el("span", { class: "task external", title: "Running in its own window" }, [a.name])),
     );
   }
   wm.onChange = renderTasks;
@@ -62,6 +82,7 @@ async function startDesktop(status: Status): Promise<void> {
   async function lockNow() {
     try {
       wm.closeAll();
+      await browserCloseAll().catch(() => undefined);
       await vaultLock();
       root.replaceChildren();
       await unlockScreen();
@@ -116,6 +137,7 @@ async function startDesktop(status: Status): Promise<void> {
     const wire = (b: HTMLButtonElement, fn: () => void) => (b.addEventListener("click", run(fn)), b);
     const pinned: HTMLButtonElement[] = [
       wire(tile("Files", "files"), () => openFiles(wm)),
+      wire(tile("Browser", "globe"), () => openBrowser(wm)),
       wire(tile("Settings", "settings"), () => openSettings(wm, status, () => void lockNow())),
       ...apps.map((a) => wire(tile(a.name, "app"), () => void startExternal(a))),
       ...(wallpapers.length > 1

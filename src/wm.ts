@@ -14,6 +14,7 @@ export interface WinInfo {
 
 interface Win extends WinInfo {
   node: HTMLElement;
+  onClose?: () => void;
 }
 
 export class WindowManager {
@@ -28,7 +29,7 @@ export class WindowManager {
   }
 
   /** Open a window, or bring the existing one with this id to the front. */
-  open(id: string, title: string, content: Node, size = { w: 640, h: 440 }): void {
+  open(id: string, title: string, content: Node, size = { w: 640, h: 440 }, onClose?: () => void): void {
     const existing = this.wins.get(id);
     if (existing) return this.focus(id);
 
@@ -46,7 +47,7 @@ export class WindowManager {
     this.enableDrag(node, bar);
 
     this.host.append(node);
-    this.wins.set(id, { id, title, minimized: false, focused: false, node });
+    this.wins.set(id, { id, title, minimized: false, focused: false, node, onClose });
     this.focus(id);
   }
 
@@ -85,6 +86,7 @@ export class WindowManager {
     if (!w) return;
     w.node.remove();
     this.wins.delete(id);
+    w.onClose?.();
     this.onChange(this.list());
   }
 
