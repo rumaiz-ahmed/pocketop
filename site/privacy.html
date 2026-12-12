@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Pocketop</title>
+<meta name="description" content="What Pocketop and its website do with your information.">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: dark; --bg:#0d1017; --card:#161a23; --line:#262c38; --text:#eef1f6; --muted:#a4adbd; --accent:#6aa8ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+main { max-width:62rem; margin:0 auto; padding:3.5rem 1.25rem 4rem; }
+h1 { font-size:clamp(2.2rem,6vw,3.4rem); line-height:1.1; margin:.5rem 0; letter-spacing:-.02em; }
+h2 { margin:3rem 0 1rem; font-size:1.4rem; }
+p.lead { color:var(--muted); font-size:1.15rem; max-width:40rem; }
+a { color:var(--accent); }
+.actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.5rem 0 2.5rem; }
+.btn { padding:.6rem 1.1rem; border-radius:10px; border:1px solid var(--line); text-decoration:none; color:var(--text); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#08111f; font-weight:600; }
+img.shot { width:100%; height:auto; border-radius:14px; border:1px solid var(--line); }
+main.doc { max-width:44rem; }
+ul.grid { list-style:none; padding:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); }
+ul.grid li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.2rem; color:var(--muted); }
+ul.grid b { display:block; color:var(--text); }
+footer { margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main class="doc">
+  <p><a href="./">&larr; Pocketop</a></p>
+  <h1>Privacy policy</h1>
+  <p class="lead">Last updated 12 December 2026. It covers the Pocketop app and this website. Draft for the preview; not reviewed by a lawyer.</p>
+
+  <h2>The short version</h2>
+  <p>Pocketop has no accounts, no analytics, no advertising and no crash reporting. The project does not run any server that receives your files, passwords or activity, and does not sell or share personal data.</p>
+
+  <h2>What the app sends over the network</h2>
+  <ul>
+    <li><b>Update check.</b> When the desktop opens, Pocketop asks GitHub (api.github.com) whether a newer release exists. It sends no files or account details, but GitHub receives what any web request reveals, such as your IP address. It is on by default. Turn it off in <b>Settings, Notices, "Check for new versions at start-up"</b>.</li>
+    <li><b>Browser.</b> Pocketop's browser connects to the sites you visit, and those sites receive your requests under their own privacy policies. A new tab opens <a href="https://duckduckgo.com/privacy">DuckDuckGo</a>, and words typed in the address bar are searched there.</li>
+    <li><b>Microsoft WebView2.</b> Pocketop draws its screens and web pages with the WebView2 component of Windows. Microsoft may collect diagnostic data from it according to the computer's settings and the <a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>.</li>
+    <li><b>Other apps you add.</b> Programs you put in the Apps folder are separate software with their own behaviour and policies.</li>
+  </ul>
+
+  <h2>What is stored, and where</h2>
+  <ul>
+    <li><b>Your files.</b> In the standard edition they are stored encrypted on your drive. The developer edition does not encrypt them.</li>
+    <li><b>While unlocked.</b> A working copy of your files is placed in a temporary folder on the computer you are using. Locking or closing Pocketop normally removes it. If the drive is pulled out or the app or computer crashes, it can be left behind.</li>
+    <li><b>Settings.</b> Preferences such as warning levels, the update switch and your wallpaper choice are kept on the drive without encryption.</li>
+    <li><b>Browsing.</b> Tabs run in private mode, so cookies, history and cache are not kept after they close. Files you download may be saved on the computer you are using.</li>
+    <li><b>Traces on the computer.</b> Windows may keep its own records, such as recent-file lists. Pocketop cannot promise to leave no trace. See the <a href="https://github.com/rumaiz-ahmed/pocketop/blob/main/docs/EDGE_CASES.md">known limits</a>.</li>
+  </ul>
+  <p>To delete what Pocketop stores, delete its folders from your drive, and remove any leftover temporary folder whose name starts with <code>pocketop-</code> from the computer.</p>
+
+  <h2>This website and sponsorship</h2>
+  <p>This site sets no cookies and runs no scripts or analytics. It is hosted on GitHub Pages, so GitHub may log visitors' IP addresses. Downloads and sponsorships happen on GitHub, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. If you sponsor the project, GitHub shows the maintainer the sponsorship details you allow.</p>
+
+  <h2>Changes and contact</h2>
+  <p>Changes to this policy are published on this page, and its history is public in the source repository. Questions can be raised in the <a href="https://github.com/rumaiz-ahmed/pocketop/issues">project's issues</a>. Issues are public, so do not include personal details.</p>
+
+  <footer>Pocketop is open source under the Mozilla Public License 2.0.</footer>
+</main>
+</body>
+</html>
