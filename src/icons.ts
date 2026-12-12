@@ -14,15 +14,19 @@ const ICONS = {
   eject: `<svg viewBox="0 0 24 24" ${stroke}><path d="m12 5 7 9H5z"/><path d="M5 19h14"/></svg>`,
   search: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>`,
   // The Pocketop mark: a pocket with a slit and a dot.
-  logo: `<svg viewBox="0 0 32 32"><defs><linearGradient id="pk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff7ab0"/></linearGradient></defs><path d="M6 5h20a2 2 0 0 1 2 2v9a12 12 0 0 1-12 12A12 12 0 0 1 4 16V7a2 2 0 0 1 2-2z" fill="url(#pk)"/><path d="M10 11h12" stroke="#0d1017" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="18.5" r="2.4" fill="#0d1017"/></svg>`,
+  logo: `<svg viewBox="0 0 32 32"><defs><linearGradient id="@ID@" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cc4ff"/><stop offset="1" stop-color="#ff7ab0"/></linearGradient></defs><path d="M6 5h20a2 2 0 0 1 2 2v9a12 12 0 0 1-12 12A12 12 0 0 1 4 16V7a2 2 0 0 1 2-2z" fill="url(#@ID@)"/><path d="M10 11h12" stroke="#0d1017" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="18.5" r="2.4" fill="#0d1017"/></svg>`,
 } as const;
 
 export type IconName = keyof typeof ICONS;
+
+let seq = 0;
 
 export function icon(name: IconName): HTMLSpanElement {
   const s = document.createElement("span");
   s.className = `icon icon-${name}`;
   s.setAttribute("aria-hidden", "true");
-  s.innerHTML = ICONS[name];
+  // Gradient ids must be unique per instance: an id inside a hidden menu would otherwise
+  // capture every other copy of the logo and leave them unpainted.
+  s.innerHTML = ICONS[name].replaceAll("@ID@", `pk${seq++}`);
   return s;
 }

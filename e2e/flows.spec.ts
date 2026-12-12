@@ -258,4 +258,22 @@ test.describe("accessibility", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("start-menu")).toBeHidden();
   });
+
+  test("clicking outside closes the start menu, clicking inside does not", async ({ page }) => {
+    await open(page, { termsAccepted: true, vaultExists: true, unlocked: true });
+    await start(page).click();
+    await page.getByTestId("start-search").click();
+    await expect(page.getByTestId("start-menu")).toBeVisible();
+    await page.mouse.click(600, 150);
+    await expect(page.getByTestId("start-menu")).toBeHidden();
+  });
+
+  test("the start logo is painted while the menu is closed", async ({ page }) => {
+    await open(page, { termsAccepted: true, vaultExists: true, unlocked: true });
+    const fill = await start(page).locator("path").first().evaluate((p) => getComputedStyle(p).fill);
+    expect(fill).toMatch(/^url\(/);
+    const gradId = (fill.match(/#([\w-]+)/) ?? [])[1]!;
+    // The gradient it points to must live inside the visible button, not a hidden menu.
+    expect(await start(page).locator(`#${gradId}`).count()).toBe(1);
+  });
 });

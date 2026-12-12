@@ -47,7 +47,7 @@ async function startDesktop(status: Status): Promise<void> {
   const clock = el("div", { class: "clock" });
   const startBtn = el("button", { class: "start", type: "button", "data-testid": "start", "aria-label": "Start", "aria-haspopup": "menu" }, [icon("logo")]);
   const toasts = el("div", { class: "toasts" });
-  root.replaceChildren(desktop, startMenu, toasts, el("footer", { class: "taskbar" }, [el("div"), el("div", { class: "taskbar-center" }, [startBtn, tasks]), clock]));
+  root.replaceChildren(desktop, startMenu, toasts, el("footer", { class: "taskbar" }, [startBtn, tasks, clock]));
 
   function renderTasks(list: WinInfo[] = wm.list()) {
     tasks.replaceChildren(
@@ -158,6 +158,10 @@ async function startDesktop(status: Status): Promise<void> {
   startBtn.addEventListener("click", () => {
     startMenu.hidden = !startMenu.hidden;
     if (!startMenu.hidden) startMenu.querySelector<HTMLInputElement>(".start-search")?.focus();
+  });
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target as Node;
+    if (!startMenu.hidden && !startMenu.contains(t) && !startBtn.contains(t)) startMenu.hidden = true;
   });
   document.addEventListener("keydown", (e) => e.key === "Escape" && (startMenu.hidden = true));
   const tick = () => (clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
