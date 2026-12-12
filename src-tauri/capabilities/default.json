@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Minimum permissions for the shell window: custom commands plus events.",
-  "windows": ["main"],
+  "description": "Permissions for Pocketop's own pages only (the shell window): custom commands plus events. Web pages opened in browser tabs get none.",
+  "webviews": ["main"],
   "permissions": ["core:event:default"]
 }

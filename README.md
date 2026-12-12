@@ -19,11 +19,12 @@ It is **not** an operating system, not a bootable USB and not a virtual machine.
 - **Settings**: drive space and what is using it, drive health check, one-click backup of the encrypted data, shortcuts to Windows Wi-Fi / volume / display, notice thresholds, update-check switch, change password, terms.
 - Storage notices at 70% (once) and 90% (repeats), thresholds configurable.
 - Optional quiet update notice from GitHub Releases (off switch in Settings).
-- Launches portable apps found in `Apps/<name>/pocketop-app.json` and tracks them in the taskbar. A browser template with its profile in the encrypted workspace and its cache in a throwaway folder is in `packaging/Apps/browser/`.
+- Our own apps: **Files** (list and icon views, viewer for PDF, images and text), **Settings** and a tabbed **Browser** (our Rust shell around the system WebView2 engine; http and https only; web pages get no access to Pocketop). Open apps show as icons on the taskbar.
+- Can also launch extra portable apps found in `Apps/<name>/pocketop-app.json` and track them in the taskbar.
 - Developer edition (no encryption).
 - Atomic writes, rolling backup of the encrypted data, WebView2 data kept on the drive.
 
-**Third-party apps** (browser, file manager, document viewer) are not stored in this repo. They are pinned and hash-verified in `packaging/apps.lock.json` and fetched by `scripts/fetch-apps.ps1` (or `package-local.ps1 -WithApps`). See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md) for licenses and what still needs verifying. Not built: app catalog / "Get apps", installer-download notice, website, signing.
+**No third-party apps are bundled.** The optional pinned-app mechanism (`packaging/apps.lock.json`, `scripts/fetch-apps.ps1`) is empty by default. See [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). Not built: app catalog / "Get apps", installer-download notice, website, signing.
 
 ## Try it on a real USB drive
 
@@ -93,4 +94,4 @@ If Pocketop is useful to you, you can sponsor it through GitHub Sponsors once it
 
 ## License
 
-[MPL 2.0](LICENSE). Bundled third-party apps keep their own licenses (see `Licenses/`).
+[MPL 2.0](LICENSE). Third-party dependencies keep their own licenses (see [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md)).

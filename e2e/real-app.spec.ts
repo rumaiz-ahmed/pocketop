@@ -124,7 +124,11 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
   } finally {
     child?.kill();
     await new Promise((r) => setTimeout(r, 800));
-    rmSync(drive, { recursive: true, force: true });
+    try {
+      rmSync(drive, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
+    } catch {
+      // WebView2 helper processes can outlive the app for a moment; a leftover temp folder is not a failure.
+    }
     rmSync(hostSecretFile, { force: true });
   }
 });
