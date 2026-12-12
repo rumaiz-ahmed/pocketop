@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocketop: a portable desktop on a USB drive</title>
+<meta name="description" content="An open-source portable desktop for Windows that runs from a USB drive, with an encrypted workspace, files, a viewer and a browser.">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: dark; --bg:#0d1017; --card:#161a23; --line:#262c38; --text:#eef1f6; --muted:#a4adbd; --accent:#6aa8ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; }
+main { max-width:62rem; margin:0 auto; padding:3.5rem 1.25rem 4rem; }
+h1 { font-size:clamp(2.2rem,6vw,3.4rem); line-height:1.1; margin:.5rem 0; letter-spacing:-.02em; }
+h2 { margin:3rem 0 1rem; font-size:1.4rem; }
+p.lead { color:var(--muted); font-size:1.15rem; max-width:40rem; }
+a { color:var(--accent); }
+.actions { display:flex; flex-wrap:wrap; gap:.75rem; margin:1.5rem 0 2.5rem; }
+.btn { padding:.6rem 1.1rem; border-radius:10px; border:1px solid var(--line); text-decoration:none; color:var(--text); }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#08111f; font-weight:600; }
+img.shot { width:100%; height:auto; border-radius:14px; border:1px solid var(--line); }
+ul.grid { list-style:none; padding:0; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); }
+ul.grid li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem 1.2rem; color:var(--muted); }
+ul.grid b { display:block; color:var(--text); }
+footer { margin-top:3.5rem; padding-top:1.5rem; border-top:1px solid var(--line); color:var(--muted); font-size:.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icon.png" alt="" width="64" height="64">
+  <h1>Pocketop</h1>
+  <p class="lead">A small desktop that runs from your USB drive. Plug it into a Windows PC, start one file, and your workspace opens. Early preview.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/rumaiz-ahmed/pocketop/releases">Download the preview</a>
+    <a class="btn" href="https://github.com/rumaiz-ahmed/pocketop">Source code</a>
+    <a class="btn" href="https://github.com/sponsors/rumaiz-ahmed">Sponsor</a>
+  </div>
+  <img class="shot" src="screenshot.png" width="1280" height="800" alt="The Pocketop desktop with the start menu and the Settings window open">
+
+  <h2>What is in it</h2>
+  <ul class="grid">
+    <li><b>Encrypted workspace</b>The standard edition makes you set a password before it stores anything, and gives you a recovery key.</li>
+    <li><b>Files and viewer</b>Browse your workspace and open PDFs, images and text.</li>
+    <li><b>Browser</b>Tabs in private mode, drawn by the Windows WebView2 engine.</li>
+    <li><b>Settings</b>Drive space, drive health check, backup and notices.</li>
+  </ul>
+
+  <h2>Before you try it</h2>
+  <ul>
+    <li>Windows 10 or 11 with the Microsoft WebView2 runtime.</li>
+    <li>Builds are not code-signed yet, so Windows will warn you, and Smart App Control may block them.</li>
+    <li>It has not yet been tested on a range of real USB drives and PCs. Keep a copy of anything important.</li>
+    <li>Using a computer leaves some traces on it. Pocketop aims to keep that small and does not promise to leave none. See the <a href="https://github.com/rumaiz-ahmed/pocketop/blob/main/docs/EDGE_CASES.md">known limits</a>.</li>
+  </ul>
+
+  <h2>Roadmap</h2>
+  <p>The first version is built and in preview. Next come real-hardware testing, code signing and an app catalog. <a href="https://github.com/rumaiz-ahmed/pocketop/blob/main/ROADMAP.md">Full roadmap</a>.</p>
+
+  <footer>Pocketop is open source under the Mozilla Public License 2.0.</footer>
+</main>
+</body>
+</html>

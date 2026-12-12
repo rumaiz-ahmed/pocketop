@@ -2,18 +2,22 @@
 
 Pocketop is a fun, solo-led project. This roadmap is a direction, not a promise or a schedule.
 
-## Now (v0.1, the MVP)
+## Now: v0.1 preview (the MVP is built)
 
-Windows only. The Tauri shell with taskbar and start menu, a bundled portable browser, a file manager, a document viewer, settings, and mandatory encryption setup in the standard edition. Everything lives on the drive.
+- [x] Windows shell with taskbar and start menu
+- [x] Mandatory encryption setup in the standard edition, plus a developer edition
+- [x] Own Files, document viewer, Settings and tabbed browser (WebView2 engine); no bundled third-party apps
+- [x] Storage warnings and the update notice
+- [x] Project website on GitHub Pages
+- [ ] Testing on real USB drives: several PCs, surprise removal, a clean Windows install
 
 ## Next
 
-- The small app catalog and the installer notice
-- SignPath code signing
-- Storage warnings
-- The update notice
-- The GitHub Pages site
-- A developer edition
+- [ ] SignPath code signing
+- [ ] The small app catalog and the installer notice
+- [ ] Offline WebView2 bundled on the drive
+- [ ] Recovering a leftover session, and a drive check on first run
+- [ ] Review of the legal and warning text
 
 ## Later (end goal)
 

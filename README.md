@@ -8,7 +8,9 @@ Plug a USB drive into a Windows PC, double-click one file, and a full-screen wor
 
 It is **not** an operating system, not a bootable USB and not a virtual machine. It is a shell that launches existing portable apps.
 
-<!-- TODO: screenshot -->
+![The Pocketop desktop with the start menu and Settings open](site/screenshot.png)
+
+**Website:** https://rumaiz-ahmed.github.io/pocketop/ · **Downloads:** [Releases](https://github.com/rumaiz-ahmed/pocketop/releases)
 
 ## What works today (v0.1 MVP, Windows)
 
@@ -90,7 +92,7 @@ CI runs all of these on `windows-latest`.
 
 ## Support this project
 
-If Pocketop is useful to you, you can sponsor it through GitHub Sponsors once it is enabled. Announcements: <!-- TODO: announcement link --> (placeholder).
+If Pocketop is useful to you, you can [sponsor it on GitHub Sponsors](https://github.com/sponsors/rumaiz-ahmed).
 
 ## License
 
