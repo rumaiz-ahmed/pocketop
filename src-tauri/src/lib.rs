@@ -2,11 +2,20 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+mod commands;
 mod config;
+mod fsutil;
 mod launcher;
 mod paths;
+mod settings;
+mod state;
+mod storage;
+mod vault;
+mod workspace;
 
 use paths::DriveLayout;
+use state::AppState;
+use tauri::{Manager, RunEvent};
 
 /// Point WebView2 at the drive *before* any window exists, so nothing lands in the host's
 /// AppData. `WEBVIEW2_USER_DATA_FOLDER` and `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` are
@@ -27,12 +36,39 @@ pub fn run() {
     relocate_webview2(&layout);
 
     tauri::Builder::default()
-        .manage(layout)
+        .manage(AppState::new(layout))
         .invoke_handler(tauri::generate_handler![
-            launcher::get_layout,
+            commands::get_status,
+            commands::accept_terms,
+            commands::get_settings,
+            commands::set_settings,
+            commands::vault_create,
+            commands::vault_unlock,
+            commands::vault_unlock_recovery,
+            commands::vault_change_password,
+            commands::vault_sync,
+            commands::vault_lock,
+            commands::eject,
+            commands::list_dir,
+            commands::read_file,
+            commands::make_dir,
+            commands::delete_entry,
+            commands::import_file,
+            commands::storage_info,
+            commands::space_usage,
+            commands::drive_check,
+            commands::backup_to,
+            commands::open_system_settings,
             launcher::list_apps,
             launcher::launch_app
         ])
-        .run(tauri::generate_context!())
-        .unwrap_or_else(|e| panic!("error while running {}: {e}", config::PRODUCT_NAME));
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|e| panic!("error while building {}: {e}", config::PRODUCT_NAME))
+        .run(|app, event| {
+            // Save and wipe decrypted data when the window is closed. If the save fails the
+            // temp folder is kept rather than losing work.
+            if let RunEvent::Exit = event {
+                let _ = app.state::<AppState>().lock();
+            }
+        });
 }

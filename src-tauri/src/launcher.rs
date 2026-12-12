@@ -7,6 +7,7 @@
 
 use crate::config::APP_MANIFEST;
 use crate::paths::DriveLayout;
+use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
@@ -49,22 +50,14 @@ pub fn scan_apps(apps_dir: &Path) -> Vec<AppEntry> {
 }
 
 #[tauri::command]
-pub fn get_layout(layout: State<'_, DriveLayout>) -> DriveLayout {
-    layout.inner().clone()
-}
-
-#[tauri::command]
-pub fn list_apps(layout: State<'_, DriveLayout>) -> Vec<AppEntry> {
-    scan_apps(&layout.apps)
+pub fn list_apps(st: State<'_, AppState>) -> Vec<AppEntry> {
+    scan_apps(&st.layout.apps)
 }
 
 /// Launch an app by its folder id. Returns the process id, and emits `app-exited` later.
 #[tauri::command]
-pub fn launch_app(
-    app: AppHandle,
-    layout: State<'_, DriveLayout>,
-    id: String,
-) -> Result<u32, String> {
+pub fn launch_app(app: AppHandle, st: State<'_, AppState>, id: String) -> Result<u32, String> {
+    let layout = &st.layout;
     let entry = scan_apps(&layout.apps)
         .into_iter()
         .find(|e| e.id == id)
@@ -72,8 +65,21 @@ pub fn launch_app(
     let app_dir = DriveLayout::resolve_inside(&layout.apps, &entry.id)?;
     let exe = DriveLayout::resolve_inside(&app_dir, &entry.exe)?;
 
+    let uses = |t: &str| entry.args.iter().any(|a| a.contains(t));
+    let ws = if uses("{workspace}") {
+        Some(st.workspace()?)
+    } else {
+        None
+    };
+    let cache = if uses("{cache}") {
+        Some(st.cache_dir()?)
+    } else {
+        None
+    };
+    let args = expand_args(&entry.args, ws.as_deref(), cache.as_deref());
+
     let mut child = Command::new(&exe)
-        .args(&entry.args)
+        .args(&args)
         .current_dir(&app_dir)
         .spawn()
         .map_err(|e| match e.kind() {
@@ -91,9 +97,35 @@ pub fn launch_app(
     Ok(pid)
 }
 
+/// Replace `{workspace}` and `{cache}` in an app's arguments, so a browser can keep its profile in
+/// the (encrypted) workspace and its cache in a throwaway folder.
+pub fn expand_args(args: &[String], workspace: Option<&Path>, cache: Option<&Path>) -> Vec<String> {
+    let sub = |a: &String| {
+        let mut s = a.clone();
+        if let Some(w) = workspace {
+            s = s.replace("{workspace}", &w.to_string_lossy());
+        }
+        if let Some(c) = cache {
+            s = s.replace("{cache}", &c.to_string_lossy());
+        }
+        s
+    };
+    args.iter().map(sub).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn expands_tokens() {
+        let a = vec![
+            "--user-data-dir={workspace}/p".to_string(),
+            "--disk-cache-dir={cache}".to_string(),
+        ];
+        let out = expand_args(&a, Some(Path::new("W")), Some(Path::new("C")));
+        assert_eq!(out, vec!["--user-data-dir=W/p", "--disk-cache-dir=C"]);
+    }
 
     #[test]
     fn scan_reads_manifests_and_ignores_junk() {

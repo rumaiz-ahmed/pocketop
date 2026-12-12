@@ -18,10 +18,7 @@ Fork, branch from `main`, open a pull request. CI must pass and one review is re
 
 ## Checks to run locally
 
-```powershell
-npm run lint; npm run typecheck; npm test; npm run check:headers
-cd src-tauri; cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test; cargo deny check
-```
+See the "Tests and checks" table in the [README](README.md#tests-and-checks). Before opening a PR run at least: `npm run lint; npm run typecheck; npm test; npm run test:e2e; npm run check:headers` and, in `src-tauri`, `cargo fmt --check; cargo clippy --all-targets -- -D warnings; cargo test`.
 
 ## Code style
 

@@ -13,3 +13,17 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   node.append(...children);
   return node;
 }
+
+export function btn(label: string, onClick: () => void, attrs: Record<string, string> = {}): HTMLButtonElement {
+  const b = el("button", { type: "button", ...attrs }, [label]);
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+export function field(label: string, input: HTMLInputElement): HTMLLabelElement {
+  return el("label", { class: "field" }, [el("span", {}, [label]), input]);
+}
+
+export function errorText(e: unknown): string {
+  return typeof e === "string" ? e : e instanceof Error ? e.message : "Something went wrong.";
+}

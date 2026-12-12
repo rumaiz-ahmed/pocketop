@@ -13,11 +13,11 @@ Status: **handled**, **partial**, **planned**, or **out of scope**. To add one: 
 | Host traces | Windows recent-files, prefetch, registry | out of scope | Cannot be avoided; documented as limit. |
 | Paths | Drive letter changes | handled | All paths derive from the executable location. |
 | Paths | App manifest escaping the Apps folder (`..`, absolute, symlink) | handled | `DriveLayout::resolve_inside` + unit tests. |
-| Display | Small screens / high-DPI | planned | Manual test needed. |
+| Display | Small screens / high-DPI | planned | Layout is responsive to small widths; high-DPI needs a manual check. |
 | Network | Captive portals, proxies | planned | Browser must use system proxy. |
-| Drive | Surprise removal | planned | Atomic writes, rolling backups, eject button. |
-| Drive | Fake-capacity drives | planned | Optional first-run write/read check. |
-| Drive | Low free space (70% / 90%) | planned | Configurable thresholds. |
+| Drive | Surprise removal | partial | Atomic writes, rolling `blobs.bak`, autosave every 2 min, eject button. Needs a real surprise-removal test on hardware. |
+| Drive | Fake-capacity drives | handled | Settings: "Check drive health" writes/reads back 16 MB. Not yet offered automatically on first run. |
+| Drive | Low free space (70% / 90%) | handled | Configurable in Settings; unit and E2E tested. |
 | Drive | exFAT has no journaling | planned | Reason for atomic writes. |
 | Apps | Installer `.exe` downloaded | planned | Notice, not a block. |
 | Apps | Heavy apps (video editors, games) | out of scope | Message shown; revisit with Linux mode. |
@@ -26,3 +26,6 @@ Status: **handled**, **partial**, **planned**, or **out of scope**. To add one: 
 
 - WebView2 profile landed in `Data/.webview2` on the drive as intended.
 - Tauri still creates an **empty** folder `%LOCALAPPDATA%\io.github.rumaiz-ahmed.pocketop` on the host. No files inside. To investigate whether it can be avoided.
+| Encryption | Crash or unplug while unlocked leaves the decrypted temp folder on the host | partial | Documented in docs/ENCRYPTION.md. Not auto-deleted at next start because it may hold unsaved work. Needs a "recover leftover session" flow. |
+| Encryption | Forgotten password | handled | Recovery key shown once at setup; terms and setup screen say plainly that data is otherwise lost. |
+| Encryption | Damaged or tampered file in the vault | handled | Authenticated encryption; unlock reports "damaged"; unit tested. |

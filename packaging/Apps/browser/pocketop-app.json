@@ -1,0 +1,10 @@
+{
+  "name": "Browser",
+  "exe": "chrome.exe",
+  "args": [
+    "--user-data-dir={workspace}/browser-profile",
+    "--disk-cache-dir={cache}",
+    "--no-first-run",
+    "--no-default-browser-check"
+  ]
+}

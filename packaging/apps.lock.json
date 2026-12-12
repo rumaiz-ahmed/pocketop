@@ -1,0 +1,4 @@
+{
+  "_comment": "Pinned third-party apps fetched at build time by scripts/fetch-apps.ps1. Every entry needs a version, url, sha256 and license before it can be fetched. Left empty on purpose until the project owner approves each download and license.",
+  "apps": []
+}
