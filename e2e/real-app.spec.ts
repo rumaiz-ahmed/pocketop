@@ -29,7 +29,7 @@ test("real app: setup, store a file, lock wipes the host copy, unlock restores i
   let child: ChildProcess | undefined;
   try {
     child = spawn(EXE, [], {
-      env: { ...process.env, POCKETOP_ROOT: drive, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+      env: { ...process.env, POCKETOP_ROOT: drive, POCKETOP_DEBUG_PORT: String(PORT) },
       stdio: ["ignore", "ignore", "pipe"],
     });
     let stderr = "";

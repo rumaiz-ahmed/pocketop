@@ -89,7 +89,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - run: npx tauri build --no-bundle
+      - run: npx tauri build --no-bundle -- --features e2e-debug
       - name: Real-app end-to-end (real vault, real files, via WebView2 debug port)
         run: npm run test:real
       - name: Diagnostics (WebView2 runtime and processes)
