@@ -84,6 +84,18 @@ export const driveCheck = () => invoke<boolean>("drive_check");
 export const backupTo = (dest: string) => invoke<void>("backup_to", { dest });
 export const openSystemSettings = (page: "wifi" | "sound" | "display") => invoke<void>("open_system_settings", { page });
 
+export const browserBounds = (x: number, y: number, w: number, h: number, visible: boolean) =>
+  invoke<void>("browser_bounds", { x, y, w, h, visible });
+export const browserNewTab = (address?: string) => invoke<number>("browser_new_tab", { address });
+export const browserSwitch = (id: number) => invoke<void>("browser_switch", { id });
+export const browserClose = (id: number) => invoke<void>("browser_close_tab", { id });
+export const browserGo = (address: string) => invoke<void>("browser_go", { address });
+export const browserNav = (action: "back" | "forward" | "reload") => invoke<void>("browser_nav", { action });
+export const browserCloseAll = () => invoke<void>("browser_close_all");
+
+export const listWallpapers = () => invoke<string[]>("list_wallpapers");
+export const readWallpaper = (name: string) => invoke<ArrayBuffer>("read_wallpaper", { name });
+
 export const listApps = () => invoke<AppEntry[]>("list_apps");
 /** Launches an app by id; resolves to its process id. Rejects with a plain-language message. */
 export const launchApp = (id: string) => invoke<number>("launch_app", { id });

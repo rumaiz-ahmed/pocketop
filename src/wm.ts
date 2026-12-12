@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { btn, el } from "./dom";
+import { el, iconOnly } from "./dom";
 
 /** A very small window manager: draggable, focusable, minimizable windows inside the desktop. */
 export interface WinInfo {
@@ -14,6 +14,7 @@ export interface WinInfo {
 
 interface Win extends WinInfo {
   node: HTMLElement;
+  onClose?: () => void;
 }
 
 export class WindowManager {
@@ -28,14 +29,14 @@ export class WindowManager {
   }
 
   /** Open a window, or bring the existing one with this id to the front. */
-  open(id: string, title: string, content: Node, size = { w: 640, h: 440 }): void {
+  open(id: string, title: string, content: Node, size = { w: 640, h: 440 }, onClose?: () => void): void {
     const existing = this.wins.get(id);
     if (existing) return this.focus(id);
 
     const bar = el("div", { class: "win-bar" }, [el("span", { class: "win-title" }, [title])]);
     bar.append(
-      btn("–", () => this.minimize(id), { "aria-label": `Minimize ${title}`, class: "win-btn" }),
-      btn("×", () => this.close(id), { "aria-label": `Close ${title}`, class: "win-btn" }),
+      iconOnly(`Minimize ${title}`, "minimize", () => this.minimize(id), { class: "win-btn" }),
+      iconOnly(`Close ${title}`, "close", () => this.close(id), { class: "win-btn close" }),
     );
     const body = el("div", { class: "win-body" }, [content]);
     const offset = (this.wins.size % 6) * 28;
@@ -46,7 +47,7 @@ export class WindowManager {
     this.enableDrag(node, bar);
 
     this.host.append(node);
-    this.wins.set(id, { id, title, minimized: false, focused: false, node });
+    this.wins.set(id, { id, title, minimized: false, focused: false, node, onClose });
     this.focus(id);
   }
 
@@ -56,7 +57,10 @@ export class WindowManager {
     w.minimized = false;
     w.node.hidden = false;
     w.node.style.zIndex = String(++this.z);
-    for (const o of this.wins.values()) o.focused = o.id === id;
+    for (const o of this.wins.values()) {
+      o.focused = o.id === id;
+      o.node.classList.toggle("focused", o.focused);
+    }
     this.onChange(this.list());
   }
 
@@ -82,6 +86,7 @@ export class WindowManager {
     if (!w) return;
     w.node.remove();
     this.wins.delete(id);
+    w.onClose?.();
     this.onChange(this.list());
   }
 

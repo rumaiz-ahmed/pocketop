@@ -29,3 +29,16 @@ Status: **handled**, **partial**, **planned**, or **out of scope**. To add one: 
 | Encryption | Crash or unplug while unlocked leaves the decrypted temp folder on the host | partial | Documented in docs/ENCRYPTION.md. Not auto-deleted at next start because it may hold unsaved work. Needs a "recover leftover session" flow. |
 | Encryption | Forgotten password | handled | Recovery key shown once at setup; terms and setup screen say plainly that data is otherwise lost. |
 | Encryption | Damaged or tampered file in the vault | handled | Authenticated encryption; unlock reports "damaged"; unit tested. |
+
+## Pocketop Browser
+
+- The browser is a window inside the Pocketop desktop. Its pages are native WebView2 views laid over
+  the window's page area, so they always draw above our own HTML. To avoid covering other things, the
+  page is hidden while the browser window is not in front, is minimized, or the start menu is open.
+- The rendering engine is the system's WebView2 (Edge's engine). Pocketop does not ship its own engine.
+- Tabs run in WebView2 private mode, so cookies, history and cache are not kept after the tabs close
+  (sign-ins are forgotten). This is not a "no trace" promise: Windows may still page memory to disk,
+  and the network you are on can see which sites are visited.
+- At most 12 tabs can be open at once.
+- Web pages get no access to Pocketop commands. Only `http` and `https` addresses open.
+- Only one browser window exists; tabs live inside it.
