@@ -84,6 +84,9 @@ export const driveCheck = () => invoke<boolean>("drive_check");
 export const backupTo = (dest: string) => invoke<void>("backup_to", { dest });
 export const openSystemSettings = (page: "wifi" | "sound" | "display") => invoke<void>("open_system_settings", { page });
 
+export const listWallpapers = () => invoke<string[]>("list_wallpapers");
+export const readWallpaper = (name: string) => invoke<ArrayBuffer>("read_wallpaper", { name });
+
 export const listApps = () => invoke<AppEntry[]>("list_apps");
 /** Launches an app by id; resolves to its process id. Rejects with a plain-language message. */
 export const launchApp = (id: string) => invoke<number>("launch_app", { id });

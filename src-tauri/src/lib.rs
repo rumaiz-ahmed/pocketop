@@ -59,6 +59,8 @@ pub fn run() {
             commands::drive_check,
             commands::backup_to,
             commands::open_system_settings,
+            commands::list_wallpapers,
+            commands::read_wallpaper,
             launcher::list_apps,
             launcher::launch_app
         ])
